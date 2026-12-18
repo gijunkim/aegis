@@ -22,16 +22,16 @@
 </p>
 
 <p align="center">
-  <em>In-Game Tactical HUD — live build rail, Fight Clock, threat portraits, and situational Aegis augment ratings with core item synergies.</em>
+  <em>In-Game Tactical HUD: live build rail, Fight Clock, threat portraits, and situational Aegis augment ratings with core item synergies.</em>
 </p>
 
 ---
 
 ## Why Aegis
 
-Aegis is a lightweight, native Swift/AppKit overlay built specifically for **ARAM: Mayhem**. Its on-device engine scores augments, plans adaptive item paths, models Stat Anvil gains, and tracks live teamfight windows in **under 10 ms** — with **0% idle CPU** when League is closed and zero bloatware.
+Aegis is a lightweight, native Swift/AppKit overlay built specifically for **ARAM: Mayhem**. Its on-device engine scores augments, plans adaptive item paths, models Stat Anvil gains, and tracks live teamfight windows in **under 10 ms**, with **0% idle CPU** when League is closed and zero bloatware.
 
-- **Situational Augment Intelligence (`OP`–`D`):** Evaluates offered augments (including 4-card Maestro hands) using your champion kit, live owned items, inferred or declared build intent, confirmed held-augment synergies, allied frontline redundancy, enemy damage/healing profiles, and stacking time left.
+- **Situational Augment Intelligence (`OP` to `D`):** Evaluates offered augments (including 4-card Maestro hands) using your champion kit, live owned items, inferred or declared build intent, confirmed held-augment synergies, allied frontline redundancy, enemy damage/healing profiles, and stacking time left.
 - **Adaptive Build Rail & Pivot Cost:** Tracks your next core purchase, affordable death-shop components, Grievous Wounds & penetration pivots, and the exact gold cost / stranded component tradeoff when an augment shifts your build path.
 - **Live Fight Clock & Target Priority:** Projects alive counts across upcoming respawn and cannon-wave windows (`GO · ULTS UP`, `HOLD GATE`, `BUY NOW`, `BACK · TEAM LOW`) alongside `FOCUS` / `WATCH` / `PEEL` threat portraits.
 - **Zero-Lag Native Rendering:** Event-driven watchers, `autoreleasepool`-bounded ScreenCaptureKit scans, click-through HUD panels (`ignoresMouseEvents` while alive), no `TimelineView`, and no live blur/shadow passes.
@@ -58,7 +58,7 @@ When a Stat Anvil choice appears, Aegis models the real marginal combat gain (`+
 
 ### On-Device Match Review & Optional Astra AI Coach
 
-Review your games right inside Aegis: every replay-matched match audits your augment picks, reroll EV, death-shop gold discipline, incoming damage split, and anti-heal coverage. Optionally connect your own ChatGPT account (**Sign in with ChatGPT** — no API key needed) to unlock **Death-screen tips** and **Post-game Astra debriefs** while keeping all augment and build decisions 100% local and instant.
+Review your games right inside Aegis: every replay-matched match audits your augment picks, reroll EV, death-shop gold discipline, incoming damage split, and anti-heal coverage. Optionally connect your own ChatGPT account (**Sign in with ChatGPT**, no API key needed) to unlock **Death-screen tips** and **Post-game Astra debriefs** while keeping all augment and build decisions 100% local and instant.
 
 <p align="center">
   <img src="docs/assets/match-review.png" alt="Aegis Match Review debrief, audit, and trends" width="900">
@@ -98,7 +98,7 @@ make preview
 2. Click the **Aegis** shield icon in the macOS menu bar and grant **Screen Recording** permission when prompted, then restart Aegis if macOS requests it.
 3. *(Optional)* Grant **Input Monitoring** if you want to cycle build plans anytime with **`⌥⌘B`** (Aegis only observes the shortcut and never sends game input).
 4. *(Optional)* Click **Continue with ChatGPT** in the sidebar to enable Death-screen tips and Post-game Astra debriefs. The full local engine works without signing in.
-5. Queue into **ARAM: Mayhem** — Aegis automatically activates in Champ Select and in-game, and stays completely idle (`0% CPU`) in all other modes or when League is closed.
+5. Queue into **ARAM: Mayhem**. Aegis automatically activates in Champ Select and in-game, and stays completely idle (`0% CPU`) in all other modes or when League is closed.
 
 ---
 
@@ -109,7 +109,7 @@ make preview
 | **Screen Recording** | Reads augment cards, held-augment icons, scoreboard icons, and team HP bars locally in memory. Frames are never saved or uploaded. |
 | **League Client & Live API** | Read-only local loopback HTTPS pinned to Riot's bundled root CA (`riotgames.pem`). Never injects, modifies game files, clicks, buys, casts, or edits runes/spells. |
 | **Match History & Replays** | Reads your local `.rofl` replay headers and private session logs (`0600`) strictly on your Mac. |
-| **Optional ChatGPT Coaching** | Uses official OAuth PKCE loopback (`session.json` stored owner-only `0600` in Application Support). Sends only anonymized game mechanics (champions, items, gold, timers) — never screenshots, Riot IDs, or player names. |
+| **Optional ChatGPT Coaching** | Uses official OAuth PKCE loopback (`session.json` stored owner-only `0600` in Application Support). Sends only anonymized game mechanics (champions, items, gold, timers), never screenshots, Riot IDs, or player names. |
 
 ---
 
@@ -117,11 +117,11 @@ make preview
 
 Aegis enforces strict architectural separation with automated CI guardrails ([test_architecture_guards.py](script/test_architecture_guards.py)):
 
-- **`App/MayhemLiveCore`** — Pure Foundation primitives, declarative single-source registries (`MayhemItemTaxonomy`, `MayhemAugmentSemantics`, `MayhemChampionTraits`), build planner, reactive policies, and `AegisLocalConfig`.
-- **`App/MayhemDomainCore`** — Pure domain scoring, situational augment evaluation, Champ Select advisor, Fight Clock tactics, and Match Review. Zero AppKit, SwiftUI, or capture imports.
-- **`App/MayhemSubscriptionAI`** — Optional ChatGPT OAuth client and structured live/debrief codecs.
-- **`App/RiftCore`** — Live Client API models, TLS pinning, and OCR/frame recognition primitives.
-- **`App/RiftOverlay`** (`Aegis` executable) — Menu-bar app, click-through overlays, ScreenCaptureKit pipeline, and SwiftUI control window.
+- **`App/MayhemLiveCore`:** Pure Foundation primitives, declarative single-source registries (`MayhemItemTaxonomy`, `MayhemAugmentSemantics`, `MayhemChampionTraits`), build planner, reactive policies, and `AegisLocalConfig`.
+- **`App/MayhemDomainCore`:** Pure domain scoring, situational augment evaluation, Champ Select advisor, Fight Clock tactics, and Match Review. Zero AppKit, SwiftUI, or capture imports.
+- **`App/MayhemSubscriptionAI`:** Optional ChatGPT OAuth client and structured live/debrief codecs.
+- **`App/RiftCore`:** Live Client API models, TLS pinning, and OCR/frame recognition primitives.
+- **`App/RiftOverlay`** (`Aegis` executable): Menu-bar app, click-through overlays, ScreenCaptureKit pipeline, and SwiftUI control window.
 
 Run the full test suite (`850+` Swift & Python tests including all `16` architecture guards):
 
@@ -138,7 +138,7 @@ All personal preferences, credentials, logs, and machine-local build settings st
 
 - **App preferences:** Stored in macOS `UserDefaults` (`local.aegis.app`).
 - **Build & packaging overrides:** Copy [config/local.env.example](config/local.env.example) to `config/local.env` (gitignored) to customize `AEGIS_BUNDLE_ID`, `AEGIS_SIGNING_IDENTITY` (e.g. your Apple Developer ID certificate), `AEGIS_INSTALL_DIR`, `INSTALL_TO_APPLICATIONS`, or `AEGIS_OUTPUT_DIR`.
-- **Runtime directory overrides:** Copy [config/local-config.example.json](config/local-config.example.json) to `~/Library/Application Support/Aegis/local-config.json` — or set `AEGIS_REPLAYS_DIR`, `AEGIS_LOGS_DIR`, `AEGIS_LCU_LOCKFILE`, `AEGIS_SUBSCRIPTION_DIR`, `AEGIS_DEBRIEFS_DIR`, `AEGIS_CACHE_DIR`, or `AEGIS_PREFERRED_MODEL`.
+- **Runtime directory overrides:** Copy [config/local-config.example.json](config/local-config.example.json) to `~/Library/Application Support/Aegis/local-config.json`, or set `AEGIS_REPLAYS_DIR`, `AEGIS_LOGS_DIR`, `AEGIS_LCU_LOCKFILE`, `AEGIS_SUBSCRIPTION_DIR`, `AEGIS_DEBRIEFS_DIR`, `AEGIS_CACHE_DIR`, or `AEGIS_PREFERRED_MODEL`.
 - **Package without installing:** Run `make package` (or `bash ./script/package_aegis.sh --no-install ./dist`).
 
 </details>
