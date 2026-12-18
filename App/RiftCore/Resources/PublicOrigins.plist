@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>builds</key><string>https://op.gg</string>
+    <key>augments</key><string>https://hexmayhem.com</string>
+    <key>report</key><string>https://aram-mayhem.com</string>
+    <key>pairings</key><string>https://api.your.gg</string>
+    <key>pairingPage</key><string>https://m.your.gg</string>
+    <key>pairingRoot</key><string>https://your.gg</string>
+</dict>
+</plist>

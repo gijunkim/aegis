@@ -1,0 +1,12 @@
+{
+  "subscriptionDir": "~/Library/Application Support/Aegis/subscription",
+  "matchStatsDir": "~/Library/Application Support/Aegis/aram-match-stats",
+  "tiersFile": "~/Library/Application Support/Aegis/aram-report-tiers-v1.json",
+  "debriefsDir": "~/Library/Application Support/AegisMatchReview",
+  "logsDir": "~/Library/Logs/Aegis-v2",
+  "additionalLogsDirs": [
+    "~/Library/Logs/Aegis"
+  ],
+  "replaysDir": "~/Documents/League of Legends/Replays",
+  "cacheDir": "~/Library/Caches/local.aegis.app/item-icons"
+}

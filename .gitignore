@@ -1,0 +1,38 @@
+# Swift / Xcode / Packaging
+.build/
+.swiftpm/
+dist/
+dist-*/
+*.app/
+*.dmg
+*.zip
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & editor clutter
+.DS_Store
+.vscode/
+.codex/
+.claude/
+.private/
+sources/
+
+# Machine-local & user-specific config (never commit)
+.env
+.env.*
+!.env.example
+config/local.env
+config/local-config.json
+
+# Personal game exports, session telemetry, OAuth tokens & match archives
+*.rofl
+*.jsonl
+session.json
+registrations.json
+debriefs-*.json
+aram-report-tiers-*.json

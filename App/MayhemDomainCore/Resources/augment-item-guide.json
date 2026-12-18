@@ -1,0 +1,2290 @@
+{
+  "version": 3,
+  "source": "Aegis · ARAM Mayhem mechanics and item synergies",
+  "entries": [
+    {
+      "id": 1001,
+      "name": "Titan's Resolve",
+      "items": [
+        2502,
+        6665
+      ],
+      "source": "curated",
+      "tip": "Stay in combat until your stacks peak. Unending Despair buys time for Jak’Sho to come online."
+    },
+    {
+      "id": 1002,
+      "name": "Apex Inventor",
+      "items": [
+        3157,
+        2502,
+        6610,
+        3084,
+        3146,
+        4646,
+        3814,
+        3102,
+        3222,
+        3074,
+        3748,
+        3190,
+        3107
+      ],
+      "source": "curated",
+      "avoid": "Skip Energized haste",
+      "tip": "Stack item cooldowns. Take Unending Despair for long fights or Zhonya’s against burst. Energized charges gain no haste."
+    },
+    {
+      "id": 1004,
+      "name": "Back To Basics",
+      "items": [
+        6692,
+        3065,
+        2502,
+        6610
+      ],
+      "source": "curated",
+      "tip": "Take this when basic spells win fights without R. Haste and stronger heals and shields reward a second rotation."
+    },
+    {
+      "id": 1005,
+      "name": "Wee Woo Wee Woo",
+      "items": [
+        6621
+      ],
+      "source": "curated",
+      "avoid": "Visage helps its wearer",
+      "tip": "Run toward wounded allies and shield before the next hit. Dawncore boosts outgoing saves."
+    },
+    {
+      "id": 1006,
+      "name": "Blade Waltz",
+      "items": [
+        3153,
+        3115
+      ],
+      "source": "curated",
+      "tip": "Wait out stasis, then use Blade Waltz to dodge burst and apply repeated on-hits."
+    },
+    {
+      "id": 1007,
+      "name": "Blunt Force",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Buy AD for attacks and high AD ratios. Base spell damage stays unchanged."
+    },
+    {
+      "id": 1011,
+      "name": "Can't Touch This",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Cast R as their burst lands. Delay stasis until the invulnerability ends."
+    },
+    {
+      "id": 1013,
+      "name": "Celestial Body",
+      "items": [
+        3083,
+        3084
+      ],
+      "source": "curated",
+      "tip": "Check Warmog’s bonus health threshold on your first buy. Rush Heartsteel only if enemies will stay in reach."
+    },
+    {
+      "id": 1015,
+      "name": "Circle of Death",
+      "items": [
+        3065,
+        3083
+      ],
+      "source": "curated",
+      "tip": "Stay near a target while healing. Spirit Visage boosts your recovery and the damage it fuels."
+    },
+    {
+      "id": 1018,
+      "name": "Courage of the Colossus",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Chain immobilizations into enemy burst. Spirit Visage strengthens the shields."
+    },
+    {
+      "id": 1019,
+      "name": "Dashing",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Use the first dash to trade and save the next one to escape. Track mana before repeating."
+    },
+    {
+      "id": 1020,
+      "name": "Dawnbringer's Resolve",
+      "items": [
+        3065,
+        3053
+      ],
+      "source": "curated",
+      "tip": "Buy time for the full three-second heal. A Lifeline shield covers the first burst."
+    },
+    {
+      "id": 1022,
+      "name": "Deft",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Spend your next slot on damage or crit if the extra attack speed already covers your rotation."
+    },
+    {
+      "id": 1025,
+      "name": "Dive Bomber",
+      "items": [
+        4645
+      ],
+      "source": "curated",
+      "tip": "If you cannot escape, stay beside their carries for the true-damage blast. Shadowflame is a bonus on AP builds."
+    },
+    {
+      "id": 1026,
+      "name": "Don't Blink",
+      "items": [
+        3116,
+        6694,
+        3009
+      ],
+      "source": "curated",
+      "tip": "Keep a speed lead. Slow the target with Rylai’s or Serylda’s and dodge return fire."
+    },
+    {
+      "id": 1027,
+      "name": "Earthwake",
+      "items": [],
+      "source": "curated",
+      "tip": "Dash across the enemy’s escape path so the delayed blast lands. Armor penetration helps the physical hit."
+    },
+    {
+      "id": 1028,
+      "name": "Erosion",
+      "items": [
+        6653,
+        2503,
+        3071,
+        8010
+      ],
+      "source": "curated",
+      "tip": "Spread burns before allied burst. Two 30% shreds leave 49% of the original resistance."
+    },
+    {
+      "id": 1029,
+      "name": "Ethereal Weapon",
+      "items": [
+        3153,
+        3115,
+        3100,
+        2510,
+        3302,
+        3084,
+        3074,
+        124011
+      ],
+      "source": "curated",
+      "avoid": "Won’t proc Armored Impact",
+      "tip": "Trigger on-hits with spells. Repeated damage from one cast has a per-target timer. Spellblade keeps its own cooldown."
+    },
+    {
+      "id": 1030,
+      "name": "Eureka",
+      "items": [
+        3089
+      ],
+      "source": "curated",
+      "tip": "Stack AP for shorter cooldowns. Deathcap boosts both damage and haste."
+    },
+    {
+      "id": 1034,
+      "name": "Veil of Warding",
+      "items": [],
+      "source": "curated",
+      "avoid": "Skip Edge/Banshee",
+      "tip": "Save an item slot. A single spell can pop both your item shield and Veil."
+    },
+    {
+      "id": 1036,
+      "name": "Firebrand",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Focus one durable target to stack burns. Swap only when your carry needs peel."
+    },
+    {
+      "id": 1037,
+      "name": "First-Aid Kit",
+      "items": [
+        6621,
+        124011,
+        3065
+      ],
+      "source": "curated",
+      "tip": "Stack heal and shield power for allies. Buy Spirit Visage when your own sustain matters."
+    },
+    {
+      "id": 1038,
+      "name": "From Beginning To End",
+      "items": [
+        6699,
+        6676,
+        4646
+      ],
+      "source": "curated",
+      "tip": "Land the first poke while First Strike is ready. Save a fast hit for a low-health target."
+    },
+    {
+      "id": 1041,
+      "name": "Goliath",
+      "items": [
+        2501,
+        4633,
+        3084,
+        3083
+      ],
+      "source": "curated",
+      "tip": "Turn bonus health into damage with Bloodmail on AD or Riftmaker on AP. Buy resists once your health pool is large."
+    },
+    {
+      "id": 1044,
+      "name": "Ice Cold",
+      "items": [
+        3116,
+        6694
+      ],
+      "source": "curated",
+      "tip": "Layer the extra slow onto a reliable skill. Add Rylai’s or Serylda’s only if your kit needs a slow."
+    },
+    {
+      "id": 1045,
+      "name": "Infernal Conduit",
+      "items": [
+        6653,
+        2503,
+        3118
+      ],
+      "source": "curated",
+      "avoid": "Item burns ≠ CDR",
+      "tip": "Spread ability burns across the frontline. Item burns add damage but give no extra cooldown refund."
+    },
+    {
+      "id": 1046,
+      "name": "Infernal Soul",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag a cluster as the soul comes up. Hold your next spell until they step back into range."
+    },
+    {
+      "id": 1047,
+      "name": "It's Critical",
+      "items": [
+        3031
+      ],
+      "source": "curated",
+      "tip": "Check crit chance before buying another crit slot. Infinity Edge converts a fast crit spike into damage."
+    },
+    {
+      "id": 1048,
+      "name": "Jeweled Gauntlet",
+      "items": [
+        3031,
+        4645,
+        123430,
+        3089,
+        3036
+      ],
+      "source": "curated",
+      "tip": "Your spells can crit. Build Infinity Edge on AD or Rite of Ruin on AP and fill remaining crit with anvils."
+    },
+    {
+      "id": 1051,
+      "name": "Light 'Em Up!",
+      "items": [],
+      "source": "curated",
+      "tip": "Prime three attacks on the wave. Land the fourth on a champion for the missile burst."
+    },
+    {
+      "id": 1053,
+      "name": "Mad Scientist",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Check your form after each revive. Trade longer when large and kite between spell rotations when small."
+    },
+    {
+      "id": 1054,
+      "name": "Master of Duality",
+      "items": [
+        3087,
+        3085,
+        2510,
+        3124,
+        3008,
+        6665
+      ],
+      "source": "curated",
+      "tip": "Alternate attacks and spells to stack both stats. Keep hitting the frontline while waiting for an opening."
+    },
+    {
+      "id": 1056,
+      "name": "Mind to Matter",
+      "items": [
+        6657,
+        3003,
+        3119,
+        3004
+      ],
+      "source": "curated",
+      "tip": "Convert mana to health with one Tear line. Choose Archangel’s for AP, Winter’s for defense or Manamune for AD."
+    },
+    {
+      "id": 1057,
+      "name": "Mountain Soul",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Step outside poke range until the shield returns. Spend it to secure brush or the relic."
+    },
+    {
+      "id": 1058,
+      "name": "Mystic Punch",
+      "items": [
+        2510,
+        3085,
+        3087,
+        3508
+      ],
+      "source": "curated",
+      "tip": "Weave attacks between casts for flat cooldown refunds. Extra on-hits help most when you can sustain the mana cost."
+    },
+    {
+      "id": 1060,
+      "name": "Ocean Soul",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Land safe poke to keep health and mana flowing. Let the regeneration work before re-engaging."
+    },
+    {
+      "id": 1061,
+      "name": "Ok Boomerang",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Keep the target close when the boomerang is ready. Sidestep to line up its return."
+    },
+    {
+      "id": 1062,
+      "name": "Omni Soul",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Check which souls rolled before shopping. Space trades around their cooldowns."
+    },
+    {
+      "id": 1063,
+      "name": "Outlaw's Grit",
+      "items": [
+        6665
+      ],
+      "source": "curated",
+      "tip": "Space out dashes to build resists before diving. Jak’Sho rewards staying in combat."
+    },
+    {
+      "id": 1067,
+      "name": "Rejuvenation",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Use the marked spell before the next trade to recover health. Keep enough mana for disengage."
+    },
+    {
+      "id": 1068,
+      "name": "Recursion",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Use the shorter cooldown for an extra rotation. Check mana before adding more haste."
+    },
+    {
+      "id": 1071,
+      "name": "Scopier Weapons",
+      "items": [
+        3094,
+        2523
+      ],
+      "source": "curated",
+      "tip": "Attack from the edge of your new range. Firecannon extends the first hit further."
+    },
+    {
+      "id": 1072,
+      "name": "Searing Dawn",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Mark several enemies just before your allies land damage. Let teammates consume the marks."
+    },
+    {
+      "id": 1073,
+      "name": "Shadow Runner",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Exit stealth or dash at an angle. Spend the speed burst to dodge the return spell."
+    },
+    {
+      "id": 1074,
+      "name": "Shrink Ray",
+      "items": [
+        3087,
+        3085
+      ],
+      "source": "curated",
+      "tip": "Hit the main damage threat first. Spread the reduction through the team with Shiv chains."
+    },
+    {
+      "id": 1076,
+      "name": "Sonic Boom",
+      "items": [
+        2526,
+        6617,
+        6620,
+        3107,
+        3190,
+        124011
+      ],
+      "source": "curated",
+      "tip": "Shield an ally as they enter melee. Moonstone spreads slows and damage through the fight."
+    },
+    {
+      "id": 1077,
+      "name": "Soul Siphon",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Heal from attack, spell or item crits. Pair with Jeweled Gauntlet or Vulnerability for more triggers."
+    },
+    {
+      "id": 1079,
+      "name": "Symphony of War",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Stack both runes on a reachable target. Save mobility for the chase after they retreat."
+    },
+    {
+      "id": 1080,
+      "name": "Tank It Or Leave It",
+      "items": [],
+      "source": "curated",
+      "avoid": "50% defense cap",
+      "tip": "Stop at 50% for critical defense. Buy more crit only if it also powers another part of the build."
+    },
+    {
+      "id": 1081,
+      "name": "Tap Dancer",
+      "items": [
+        3087,
+        3085,
+        2510,
+        3124,
+        124011
+      ],
+      "source": "curated",
+      "tip": "Stack speed on minions before engaging. Kite in short steps and keep attacks flowing."
+    },
+    {
+      "id": 1084,
+      "name": "Thread the Needle",
+      "items": [],
+      "source": "curated",
+      "tip": "Use both penetration types on mixed damage. Additional percentage penetration applies to the remaining resistance."
+    },
+    {
+      "id": 1087,
+      "name": "Typhoon",
+      "items": [
+        3153,
+        3302,
+        3091
+      ],
+      "source": "curated",
+      "avoid": "One extra bolt",
+      "tip": "Hit the nearest target to send a second bolt into the group. Runaan’s cannot multiply that bolt."
+    },
+    {
+      "id": 1088,
+      "name": "Ultimate Revolution",
+      "items": [],
+      "source": "curated",
+      "avoid": "Skip Malignance",
+      "tip": "Spend the first R early enough to cast again. Ultimate haste cannot shorten the augment’s own cooldown."
+    },
+    {
+      "id": 1092,
+      "name": "Vulnerability",
+      "items": [
+        3153,
+        3100,
+        2510,
+        6653,
+        2503,
+        3031,
+        4645,
+        3087,
+        123430,
+        3085,
+        6672
+      ],
+      "source": "curated",
+      "tip": "Give item damage and damage over time a chance to crit. Build around one strong damage source before buying crit."
+    },
+    {
+      "id": 1095,
+      "name": "Windspeaker's Blessing",
+      "items": [
+        6617,
+        6620,
+        2526
+      ],
+      "source": "curated",
+      "tip": "Protect the first ally in. Moonstone can spread healing and resistance buffs to a second target."
+    },
+    {
+      "id": 1097,
+      "name": "Witchful Thinking",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Favor repeatable AP ratios. Keep buying your champion’s usual core."
+    },
+    {
+      "id": 1098,
+      "name": "With Haste",
+      "items": [
+        4629,
+        2517
+      ],
+      "source": "curated",
+      "avoid": "Avoid excess speed",
+      "tip": "Convert haste into speed. Kite between spells with Cosmic Drive on AP or Endless Hunger on AD."
+    },
+    {
+      "id": 1103,
+      "name": "Bread And Butter",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take Q haste when Q controls trades or wave clear. Check mana before spamming it."
+    },
+    {
+      "id": 1104,
+      "name": "Minionmancer",
+      "items": [],
+      "source": "curated",
+      "tip": "Keep enemies inside your summons’ attack range. Use crowd control to give them more time to hit."
+    },
+    {
+      "id": 1105,
+      "name": "Homeguard",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Dodge chip damage to keep the speed buff. Use it to change angles before firing again."
+    },
+    {
+      "id": 1112,
+      "name": "Ultimate Unstoppable",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Cast R just before their crowd control hits. Save your mobility for when the immunity ends."
+    },
+    {
+      "id": 1113,
+      "name": "Skilled Sniper",
+      "items": [
+        4628
+      ],
+      "source": "curated",
+      "tip": "Hit long-range spells for cooldown refunds. Budget mana for the extra casts."
+    },
+    {
+      "id": 1115,
+      "name": "Scopiest Weapons",
+      "items": [
+        3094,
+        2523
+      ],
+      "source": "curated",
+      "tip": "Use your reach to start attacking early. Stay behind your frontline as the fight moves."
+    },
+    {
+      "id": 1116,
+      "name": "Flashy",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Spend one Flash to dodge a key spell. Keep a charge for the next threat."
+    },
+    {
+      "id": 1118,
+      "name": "Critical Healing",
+      "items": [
+        123430,
+        3065,
+        3039,
+        3072,
+        6673,
+        2517
+      ],
+      "source": "curated",
+      "avoid": "No IE synergy",
+      "tip": "Build crit chance to boost heals and shields. Infinity Edge’s crit damage gives no extra healing."
+    },
+    {
+      "id": 1129,
+      "name": "Marksmage",
+      "items": [
+        3115
+      ],
+      "source": "curated",
+      "tip": "Build AP and attack speed for repeated physical hits. Ethereal Weapon and secondary bolts cannot trigger Marksmage."
+    },
+    {
+      "id": 1133,
+      "name": "Magic Missile",
+      "items": [],
+      "source": "curated",
+      "tip": "Hit from long range for stronger missiles. Only ability damage triggers them."
+    },
+    {
+      "id": 1134,
+      "name": "Draw Your Sword",
+      "items": [
+        3153,
+        126697,
+        6673,
+        6333,
+        6695,
+        3032,
+        3156
+      ],
+      "source": "curated",
+      "tip": "Save mobility for the gap close. Use melee item bonuses and respect crowd control once you give up range."
+    },
+    {
+      "id": 1136,
+      "name": "Slap Around",
+      "items": [
+        2502,
+        6653,
+        3116,
+        4633
+      ],
+      "source": "curated",
+      "tip": "Chain immobilizations and stay in range to spend the bonus stats. Unending Despair helps sustain the trade."
+    },
+    {
+      "id": 1138,
+      "name": "Goredrink",
+      "items": [
+        4633,
+        3065,
+        2517,
+        3146,
+        3008
+      ],
+      "source": "curated",
+      "tip": "Keep dealing damage through extended trades. Add Spirit Visage when enemy magic damage also warrants it."
+    },
+    {
+      "id": 1141,
+      "name": "All For You",
+      "items": [
+        6621
+      ],
+      "source": "curated",
+      "avoid": "Visage helps its wearer",
+      "tip": "Stack outgoing heal and shield power. Spirit Visage helps the ally wearing it."
+    },
+    {
+      "id": 1149,
+      "name": "Impassable",
+      "items": [
+        6665,
+        3075
+      ],
+      "source": "curated",
+      "tip": "Open with hard crowd control to trigger Aftershock and Glacial Augment. Trade while the resists last."
+    },
+    {
+      "id": 1150,
+      "name": "Bread And Jam",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take W haste when a second W changes the fight. Check whether you can pay for both casts."
+    },
+    {
+      "id": 1151,
+      "name": "Bread and Cheese",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take E haste when it brings your escape or engage back in time for the next threat."
+    },
+    {
+      "id": 1152,
+      "name": "Steel Your Heart",
+      "items": [
+        3084,
+        2502,
+        3068,
+        6664,
+        4633,
+        3748,
+        2501,
+        3083
+      ],
+      "source": "curated",
+      "tip": "Start Heartsteel early and tag different targets. Add health scaling after you can reliably collect stacks."
+    },
+    {
+      "id": 1154,
+      "name": "Urf's Champion",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Join fights early and tag multiple enemies for takedowns. Check your remaining item slots before the reward."
+    },
+    {
+      "id": 1156,
+      "name": "Wooglet's Witchcap",
+      "items": [
+        3089,
+        3157
+      ],
+      "source": "curated",
+      "tip": "Complete Deathcap and Zhonya’s to fuse them. Buy stasis first if a diver can reach you."
+    },
+    {
+      "id": 1170,
+      "name": "Scoped Weapons",
+      "items": [
+        3094
+      ],
+      "source": "curated",
+      "tip": "Use the extra reach for safer trades. Firecannon extends the opening shot."
+    },
+    {
+      "id": 1180,
+      "name": "Big Brain",
+      "items": [
+        3089
+      ],
+      "source": "curated",
+      "tip": "Scale the shield with Deathcap after your AP core. Avoid losing the shield to stray poke before a fight."
+    },
+    {
+      "id": 1181,
+      "name": "Heavy Hitter",
+      "items": [
+        3084,
+        3083
+      ],
+      "source": "curated",
+      "tip": "Attack between spells to spend your max health scaling. Heartsteel needs early, repeatable contact."
+    },
+    {
+      "id": 1187,
+      "name": "Flashbang",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Flash into range to slow a priority target. Follow immediately with your hardest skillshot."
+    },
+    {
+      "id": 1194,
+      "name": "Fey Magic",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Hit multiple enemies with R to interrupt their response. Layer allied damage into the polymorph."
+    },
+    {
+      "id": 1195,
+      "name": "Giant Slayer",
+      "items": [],
+      "source": "curated",
+      "avoid": "Watch model size",
+      "tip": "Attack larger champions for bonus damage. Preserve your size advantage when choosing items."
+    },
+    {
+      "id": 1204,
+      "name": "Stackosaurus Rex",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Prioritize early permanent ability stacks. Check your kit’s stacking rule before committing."
+    },
+    {
+      "id": 1205,
+      "name": "ADAPt",
+      "items": [
+        3004,
+        3146,
+        126697,
+        3161,
+        2501,
+        3124,
+        3031,
+        6695,
+        6696,
+        3153,
+        6333
+      ],
+      "source": "curated",
+      "tip": "Bonus AD converts to AP. Use Manamune for mana scaling or Bloodmail with bonus health. Check that the passive still fits."
+    },
+    {
+      "id": 1206,
+      "name": "escAPADe",
+      "items": [
+        3089,
+        2503,
+        3087,
+        6653,
+        3102
+      ],
+      "source": "curated",
+      "avoid": "Skip dynamic AP",
+      "tip": "Finish your attack or crit core first. Convert flat AP with Deathcap or Blackfire Torch. Skip dynamic AP passives."
+    },
+    {
+      "id": 1211,
+      "name": "It's Killing Time",
+      "items": [
+        6696
+      ],
+      "source": "curated",
+      "tip": "Open with R before your burst so the mark stores the entire combo."
+    },
+    {
+      "id": 1214,
+      "name": "Spin To Win",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Prioritize repeated spins. Save the empowered spinning ultimate until enemy interrupts are down."
+    },
+    {
+      "id": 1225,
+      "name": "Dual Wield",
+      "items": [
+        3153,
+        6672
+      ],
+      "chooseOne": true,
+      "source": "curated",
+      "avoid": "1 on-hit, then crit",
+      "tip": "Choose Blade of the Ruined King into high health or Kraken Slayer into lighter targets. Follow with crit."
+    },
+    {
+      "id": 1237,
+      "name": "Transmute: Gold",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the random gold card only if the visible options miss your build."
+    },
+    {
+      "id": 1238,
+      "name": "Transmute: Prismatic",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Gamble on a prismatic when the known cards offer little and your build can pivot."
+    },
+    {
+      "id": 1243,
+      "name": "Transmute: Chaos",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Choose the random cards only if your build can use several different outcomes."
+    },
+    {
+      "id": 1301,
+      "name": "Divine Intervention",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Stay near allies as the star lands. Turn together during the invulnerability window."
+    },
+    {
+      "id": 1305,
+      "name": "Leg Day",
+      "items": [
+        3009
+      ],
+      "source": "curated",
+      "tip": "Use slow resistance to keep attacking. Take Swifties when repeated slows still pin you down."
+    },
+    {
+      "id": 1308,
+      "name": "FireFox",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Time the speed burst to dodge poke. Move so the closest visible enemy is your intended target."
+    },
+    {
+      "id": 1310,
+      "name": "Clown College",
+      "items": [
+        4645,
+        3031,
+        126697
+      ],
+      "source": "curated",
+      "tip": "Blink behind an exposed carry for the backstab. If trapped, position the death blast to fear their backline."
+    },
+    {
+      "id": 1311,
+      "name": "Overflow",
+      "items": [
+        2522,
+        6657,
+        3508
+      ],
+      "source": "curated",
+      "tip": "Secure mana sustain before stacking max mana. Double costs can end the fight after one rotation."
+    },
+    {
+      "id": 1314,
+      "name": "Mighty Shield",
+      "items": [
+        6692,
+        3119
+      ],
+      "source": "curated",
+      "tip": "Repeated shields refresh your damage window. Time Eclipse or Fimbulwinter before your burst."
+    },
+    {
+      "id": 1315,
+      "name": "Swift and Safe",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Dash as the first hit lands. Snowball’s follow-up can trigger another shield."
+    },
+    {
+      "id": 1318,
+      "name": "Upgrade Zhonya's",
+      "items": [
+        3157
+      ],
+      "source": "curated",
+      "tip": "Use mobile stasis to cross the danger zone. Exit beside allies with an escape ready."
+    },
+    {
+      "id": 1319,
+      "name": "Upgrade Immolate",
+      "items": [
+        3068,
+        6664
+      ],
+      "source": "curated",
+      "tip": "Use Bami’s early. Finish Sunfire against physical damage or Hollow Radiance against magic."
+    },
+    {
+      "id": 1320,
+      "name": "Upgrade Collector",
+      "items": [
+        6676
+      ],
+      "source": "curated",
+      "tip": "Finish Collector early only if you can secure executes. Prioritize sustained damage against multiple tanks."
+    },
+    {
+      "id": 1322,
+      "name": "Get Excited!",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag the easiest takedown, then use the speed burst to reach the next target."
+    },
+    {
+      "id": 1323,
+      "name": "Cruelty",
+      "items": [
+        4005
+      ],
+      "source": "curated",
+      "tip": "Immobilize a priority target where the delayed comet will land. Let allies trigger Mandate."
+    },
+    {
+      "id": 1324,
+      "name": "Protein Shake",
+      "items": [
+        6665,
+        4401,
+        3075,
+        3143,
+        3110
+      ],
+      "source": "curated",
+      "tip": "Convert bonus armor and MR into heal and shield power. Stack Jak’Sho and match the enemy damage mix."
+    },
+    {
+      "id": 1325,
+      "name": "Glass Cannon",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Trade from behind cover. Give up the extra true damage if one enemy dive can already kill you."
+    },
+    {
+      "id": 1326,
+      "name": "Nightstalking",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag a low target before diving. Use takedown stealth to reposition while your cooldowns return."
+    },
+    {
+      "id": 1328,
+      "name": "Critical Rhythm",
+      "items": [
+        3085
+      ],
+      "source": "curated",
+      "avoid": "Shiv cannot crit",
+      "tip": "Keep attacking during your crit window to stack attack speed. Shiv lightning cannot add stacks."
+    },
+    {
+      "id": 1329,
+      "name": "Biggest Snowball Ever",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Aim through the wave at grouped enemies. Wait for follow-up before taking the dash."
+    },
+    {
+      "id": 1331,
+      "name": "Empyrean Promise",
+      "items": [
+        6621
+      ],
+      "source": "curated",
+      "tip": "Blink to an ally just before burst lands. Use the shield window to peel together."
+    },
+    {
+      "id": 1332,
+      "name": "Ominous Pact",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Watch your health cost between casts. Keep dealing damage to sustain through the next rotation."
+    },
+    {
+      "id": 1333,
+      "name": "Escape Plan",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Save a dash until the shield triggers. Use the speed burst to break contact before the shield expires."
+    },
+    {
+      "id": 1335,
+      "name": "Goldrend",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Land a safe hit for gold, then use the speed boost to step outside retaliation range."
+    },
+    {
+      "id": 1336,
+      "name": "Upgrade Infinity Edge",
+      "items": [
+        3031
+      ],
+      "source": "curated",
+      "tip": "Finish Infinity Edge and build crit chance to improve its bonus crit damage."
+    },
+    {
+      "id": 1337,
+      "name": "King Me",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Finish a legendary first. Use the enemy transport after a won fight while your team controls the exit."
+    },
+    {
+      "id": 1344,
+      "name": "Final Form",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Cast R at the start of a sustained trade to use the shield, speed and omnivamp together."
+    },
+    {
+      "id": 1347,
+      "name": "Poltergeist",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Activate before burst lands. Move through the fight while Barrier and Ghost overlap."
+    },
+    {
+      "id": 1348,
+      "name": "Flash 2",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Stagger your two Flashes. Keep the second for an escape or a confirmed finish."
+    },
+    {
+      "id": 1349,
+      "name": "Ultimate Awakening",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Spend basic spells before R, then immediately repeat the strongest one after the refresh."
+    },
+    {
+      "id": 1353,
+      "name": "Tank Engine",
+      "items": [
+        3083,
+        3084,
+        4633,
+        2502
+      ],
+      "source": "curated",
+      "tip": "On a frontline build, buy a mana or resist core first. At 2,000 bonus HP, Warmog's Armor lets you reset and protect stacks."
+    },
+    {
+      "id": 1358,
+      "name": "Pinball",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Bounce Snowball off the wall before impact for extra damage and a faster recast."
+    },
+    {
+      "id": 1361,
+      "name": "Icathia's Fall",
+      "items": [
+        3068,
+        6664
+      ],
+      "source": "curated",
+      "tip": "Build both Sunfire and Hollow Radiance to fuse them. Start with the resistance you need now."
+    },
+    {
+      "id": 1373,
+      "name": "Shrink Engine",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag takedowns from safety. Preserve the haste and speed stacks for the next fight."
+    },
+    {
+      "id": 1375,
+      "name": "Soul Eater",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Land frequent immobilizations early for permanent health. Chain them after allied crowd control ends."
+    },
+    {
+      "id": 1379,
+      "name": "Upgrade Sword of Blossoming Dawn",
+      "items": [
+        124011,
+        3085
+      ],
+      "source": "curated",
+      "tip": "Attack the nearest safe champion to heal allies. Save mobility to keep firing through the fight."
+    },
+    {
+      "id": 1384,
+      "name": "Donation",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Spend the gold on a completed item before the next teamfight."
+    },
+    {
+      "id": 1386,
+      "name": "Spin Me Right Round",
+      "items": [
+        3087,
+        3085
+      ],
+      "source": "curated",
+      "tip": "Swing parallel to the fight to keep firing. Recast before you collide with a champion."
+    },
+    {
+      "id": 1388,
+      "name": "Infinite Recursion",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag multiple enemies early for permanent haste. Prepare mana sustain for longer rotations."
+    },
+    {
+      "id": 1389,
+      "name": "Hand of Baron",
+      "items": [
+        3089,
+        2503
+      ],
+      "source": "curated",
+      "tip": "Escort the empowered wave into tower range. Keep your minions alive while hitting the structure."
+    },
+    {
+      "id": 1390,
+      "name": "Phenomenal Evil",
+      "items": [
+        3089
+      ],
+      "source": "curated",
+      "tip": "Hit champions often to stack AP. Deathcap multiplies the permanent gains."
+    },
+    {
+      "id": 1392,
+      "name": "Holy Snowball",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the Snowball dash as enemy burst lands. Use the brief invulnerability to gain position."
+    },
+    {
+      "id": 1401,
+      "name": "Growth Spurt",
+      "items": [
+        3084
+      ],
+      "source": "curated",
+      "tip": "Trigger Heartsteel during the temporary health boost when you can reach a safe target."
+    },
+    {
+      "id": 1402,
+      "name": "Stats on Stats on Stats!",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take stats that fit your current build. Save the extra rerolls for weak slots on the next offer."
+    },
+    {
+      "id": 1403,
+      "name": "Stats on Stats!",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Check your damage conversion before picking anvils. Fill the biggest gap in your current build."
+    },
+    {
+      "id": 1404,
+      "name": "Stats!",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the stat that improves your next fight. Avoid excess crit and unused attack speed."
+    },
+    {
+      "id": 1413,
+      "name": "Stuck In Here With Me",
+      "items": [],
+      "source": "curated",
+      "tip": "Cast R near their carries to taunt them. Use the damage reduction to absorb the response."
+    },
+    {
+      "id": 1415,
+      "name": "Twin Fire",
+      "items": [],
+      "source": "curated",
+      "tip": "Trigger extra missiles with repeated ability damage. Use the crit chance with spell or item crits."
+    },
+    {
+      "id": 1416,
+      "name": "Hextech Soul",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Chain lightning through a cluster to slow the backline and break movement buffs."
+    },
+    {
+      "id": 1420,
+      "name": "Sonata",
+      "items": [
+        6617
+      ],
+      "source": "curated",
+      "tip": "Group for the healing aura. Use the next speed pulse to advance or disengage together."
+    },
+    {
+      "id": 1421,
+      "name": "Prom Queen",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Line up a dash as the tiara lands. Sweep across several targets to chain the charm."
+    },
+    {
+      "id": 1996,
+      "name": "Upgrade Sheen",
+      "items": [
+        3078,
+        3100,
+        3508,
+        6662,
+        2510
+      ],
+      "source": "curated",
+      "tip": "Buy Sheen early. Weave one attack after each spell, then finish the upgrade that fits your damage type."
+    },
+    {
+      "id": 2004,
+      "name": "Empowered By The Faithful",
+      "items": [
+        6621,
+        6617,
+        2526
+      ],
+      "source": "curated",
+      "tip": "Buff allies who deal frequent damage. Stay near the fight to land the charged shockwave."
+    },
+    {
+      "id": 2005,
+      "name": "Triggered Inferno",
+      "items": [],
+      "source": "curated",
+      "tip": "Alternate attacks and different abilities to reach S rank. Move into range before the final trigger."
+    },
+    {
+      "id": 2009,
+      "name": "Zealot",
+      "items": [
+        3115,
+        3089
+      ],
+      "source": "curated",
+      "tip": "Stack AP for crit and attack speed. Nashor’s converts repeated attacks into damage."
+    },
+    {
+      "id": 2010,
+      "name": "Double Tap",
+      "items": [
+        3153,
+        6672
+      ],
+      "source": "curated",
+      "tip": "Build crit chance so each crit repeats your on-hits. Start with one on-hit item before filling crit."
+    },
+    {
+      "id": 2016,
+      "name": "Juiced",
+      "items": [
+        3004,
+        3031
+      ],
+      "source": "curated",
+      "tip": "Use rapid hits to trigger the bonus damage. Crit chance also scales the magic hit."
+    },
+    {
+      "id": 2018,
+      "name": "Purist - Caster",
+      "items": [
+        3115,
+        3100,
+        3006
+      ],
+      "source": "curated",
+      "tip": "Convert attack speed to haste. Stack global haste first and buy Nashor’s only if you can use the on-hit damage."
+    },
+    {
+      "id": 2026,
+      "name": "Kill Secured",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Chase wounded targets from the side. Stop at the limit of allied follow-up."
+    },
+    {
+      "id": 2032,
+      "name": "Shark Bait",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Move the shark into their escape path after death. Force them to scatter before the next wave."
+    },
+    {
+      "id": 2043,
+      "name": "Nature is Healing",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Duck into brush between trades to recover. Return before the next wave hits."
+    },
+    {
+      "id": 2054,
+      "name": "Tripleshot",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Face the group before casting so both extra shots find targets."
+    },
+    {
+      "id": 2055,
+      "name": "Multishot",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Hit champions repeatedly to unlock extra missiles. Favor a spell you can land every wave."
+    },
+    {
+      "id": 2062,
+      "name": "Echo Cast",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Aim the clone across the escape path to cover a second angle with the recast."
+    },
+    {
+      "id": 2064,
+      "name": "Quickstep",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Point the cursor toward safety before casting. Keep the dash from pulling you into enemy range."
+    },
+    {
+      "id": 2065,
+      "name": "Terror",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Wait for a diver to close, then cast the marked spell to fear nearby enemies."
+    },
+    {
+      "id": 2072,
+      "name": "Spell Split",
+      "items": [
+        4005
+      ],
+      "source": "curated",
+      "tip": "Aim the split through a cluster. Recast before max range when the side shots have a better angle."
+    },
+    {
+      "id": 2073,
+      "name": "Siphon",
+      "items": [
+        3065,
+        3161
+      ],
+      "source": "curated",
+      "tip": "Land the marked spell on champions for sustain. Build Spirit Visage when you also need MR."
+    },
+    {
+      "id": 2076,
+      "name": "Stay Resolute",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Hit champions before committing so the bonus resists cover the return damage."
+    },
+    {
+      "id": 2077,
+      "name": "Ravenous Bind",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Catch the nearest threat with the marked spell to heal while peeling."
+    },
+    {
+      "id": 2078,
+      "name": "Chain Reaction",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Angle the knockback into another champion or a wall. Terrain extends the control."
+    },
+    {
+      "id": 2080,
+      "name": "Snowblast",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Dash to a marked carry to split the enemy formation. Check allied follow-up first."
+    },
+    {
+      "id": 2083,
+      "name": "Tooth Fairy",
+      "items": [
+        6696
+      ],
+      "source": "curated",
+      "tip": "Collect teeth after bursting a target. Wait for a safe path before stepping forward."
+    },
+    {
+      "id": 2087,
+      "name": "Archmage",
+      "items": [],
+      "source": "curated",
+      "avoid": "Match base cooldowns",
+      "tip": "Leave one other spell on cooldown to direct refunds. With a 30% refund, equal base cooldowns loop at 234 haste."
+    },
+    {
+      "id": 2088,
+      "name": "Snowday",
+      "items": [],
+      "source": "curated",
+      "avoid": "Skip extra spell haste",
+      "tip": "Use Snowball to pressure the backline more often. Spend boots on a stronger combat stat."
+    },
+    {
+      "id": 2091,
+      "name": "Endless Decimation",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Keep enemies on the outside edge of the axe to deal more damage and heal."
+    },
+    {
+      "id": 2096,
+      "name": "Lil' Extra Help",
+      "items": [
+        6675
+      ],
+      "source": "curated",
+      "tip": "Attack throughout the marked buff. Navori helps bring the next window forward."
+    },
+    {
+      "id": 2098,
+      "name": "En Passant",
+      "items": [],
+      "source": "curated",
+      "tip": "Strike exposed Vitals from an angle. Passive item burns cannot trigger them."
+    },
+    {
+      "id": 2099,
+      "name": "Rite of Ascension",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Spend basic spells before hitting the fallen enemy’s Essence. Use the reset to continue or escape."
+    },
+    {
+      "id": 2100,
+      "name": "Pursuit of Haste",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take this early on a spell you can land often. Hit champions to shorten its cooldown."
+    },
+    {
+      "id": 2102,
+      "name": "Pressure Cooker",
+      "items": [
+        3083
+      ],
+      "source": "curated",
+      "avoid": "Bami’s adds no stacks",
+      "tip": "Stay near the frontline to stack the burn. Scale max health once you can survive the trade."
+    },
+    {
+      "id": 2103,
+      "name": "From Downtown",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Aim down the bridge through predictable paths. Let allies slow targets before the long shot."
+    },
+    {
+      "id": 2104,
+      "name": "Spirit Bomb",
+      "items": [
+        2526,
+        6617
+      ],
+      "source": "curated",
+      "tip": "Heal and shield several allies to charge the bomb. Group near the lowest ally for the payoff."
+    },
+    {
+      "id": 2107,
+      "name": "Hellbent",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Stack hits before committing. Confirm the revive is ready before taking a lethal trade."
+    },
+    {
+      "id": 2111,
+      "name": "BONK!",
+      "items": [
+        3508,
+        3078
+      ],
+      "source": "curated",
+      "tip": "Weave an empowered hit into a cluster. Match one Spellblade item to your build."
+    },
+    {
+      "id": 2115,
+      "name": "Squishy Slappy Grab",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Wait for the tethers, then attack to pull targets together. Keep divers away from your carry."
+    },
+    {
+      "id": 2116,
+      "name": "Pursuit of Power",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Farm champion hits with the marked spell early. Favor a reliable, repeatable damage skill."
+    },
+    {
+      "id": 2119,
+      "name": "Overextender",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Use the launcher after shopping. Aim behind your frontline and check enemy positions before landing."
+    },
+    {
+      "id": 2123,
+      "name": "Overloaded",
+      "items": [],
+      "source": "curated",
+      "tip": "Cast the marked spell first, then alternate with another spell for resets. Secure mana sustain early."
+    },
+    {
+      "id": 2125,
+      "name": "It's Go Time",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Trigger the speed boost before entering threat range. Strafe during the spell."
+    },
+    {
+      "id": 2126,
+      "name": "Reload",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Keep attacking while the buff is active to bring the next cast forward."
+    },
+    {
+      "id": 2127,
+      "name": "Forged By The Master",
+      "items": [
+        6653,
+        2503,
+        3153,
+        6672,
+        3087,
+        3302,
+        3091
+      ],
+      "source": "curated",
+      "tip": "Build damage procs that fit your kit. Stack burns on mages or repeated on-hits on carries."
+    },
+    {
+      "id": 2129,
+      "name": "Terrain'd",
+      "items": [
+        3116,
+        6655
+      ],
+      "source": "curated",
+      "tip": "Place terrain across the retreat path. Rylai’s turns the damaging area into a slow zone."
+    },
+    {
+      "id": 2131,
+      "name": "Don't Change the Channel",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Start channeling behind cover. Let the shield build before you enter enemy range."
+    },
+    {
+      "id": 2132,
+      "name": "Warlock Juicebox",
+      "items": [
+        3008
+      ],
+      "source": "curated",
+      "tip": "Add omnivamp when you can keep dealing damage. Buy defensive boots if control stops your rotation."
+    },
+    {
+      "id": 2133,
+      "name": "Mercy's Strike",
+      "items": [
+        3087,
+        124011,
+        6621
+      ],
+      "source": "curated",
+      "tip": "Heal or shield an ally, then spend the extra reach on a safe attack against the frontline."
+    },
+    {
+      "id": 2134,
+      "name": "Surge Field",
+      "items": [],
+      "source": "curated",
+      "tip": "Fight inside the field. Cast early, use the extra speed to stay in range and repeat basic spells."
+    },
+    {
+      "id": 2135,
+      "name": "Pin Cushion",
+      "items": [
+        3085
+      ],
+      "source": "curated",
+      "tip": "Attack throughout the marked window to stack nails. Stick to the same target for the finish."
+    },
+    {
+      "id": 2136,
+      "name": "Trusty Weapon",
+      "items": [],
+      "source": "curated",
+      "tip": "Keep hitting champions with the marked spell to build its temporary damage bonus."
+    },
+    {
+      "id": 2138,
+      "name": "Adaptive Ward",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Tag the enemy dealing the most damage first. Reapply the spell to stack the matching resistance."
+    },
+    {
+      "id": 2139,
+      "name": "Porcupine",
+      "items": [
+        6665
+      ],
+      "source": "curated",
+      "tip": "Absorb poke near your team. Use the needle slow to open a return trade."
+    },
+    {
+      "id": 2140,
+      "name": "Upgrade Ravenous Hydra",
+      "items": [
+        3074
+      ],
+      "source": "curated",
+      "tip": "Finish Ravenous Hydra and time its active for a cluster. The upgrade carries into Ultra Hydra."
+    },
+    {
+      "id": 2141,
+      "name": "Ultra Hydra",
+      "items": [
+        3074,
+        3748,
+        6698
+      ],
+      "source": "curated",
+      "tip": "Finish Ravenous, Titanic and Profane Hydra to fuse them. Use each free Tiamat for the next recipe."
+    },
+    {
+      "id": 2143,
+      "name": "Upgrade Sundered Sky",
+      "items": [
+        6610
+      ],
+      "source": "curated",
+      "tip": "Rotate attacks across targets to use separate Sundered Sky cooldowns and recover missing health."
+    },
+    {
+      "id": 2144,
+      "name": "Bolstered",
+      "items": [
+        6621
+      ],
+      "source": "curated",
+      "tip": "Shield wounded allies just before burst lands to maximize the missing-health bonus."
+    },
+    {
+      "id": 2157,
+      "name": "Upgrade Death's Dance",
+      "items": [
+        6333
+      ],
+      "source": "curated",
+      "tip": "Buy Death’s Dance against burst. Secure a quick takedown for the upgraded recovery."
+    },
+    {
+      "id": 3004,
+      "name": "Get Jinxed",
+      "items": [],
+      "source": "curated",
+      "avoid": "Skip Spectral Cutlass",
+      "tip": "Use the rocket to dodge a key spell or approach from an angle. Walls and structures end the ride."
+    },
+    {
+      "id": 3016,
+      "name": "Third Times the Harm",
+      "items": [],
+      "source": "curated",
+      "tip": "Attack one champion three times before switching. Stack the permanent true damage early."
+    },
+    {
+      "id": 3018,
+      "name": "Big Shot",
+      "items": [
+        3031,
+        3036,
+        3032,
+        3508,
+        6673
+      ],
+      "source": "curated",
+      "avoid": "Avoid pure AS (PD)",
+      "tip": "Build AD and crit with Infinity Edge, penetration and Yun Tal. Excess attack speed converts to crit damage."
+    },
+    {
+      "id": 3025,
+      "name": "Sound Barrier",
+      "items": [
+        6617
+      ],
+      "source": "curated",
+      "tip": "Shield the ally who needs to reposition. Moonstone can spread the speed boost."
+    },
+    {
+      "id": 3036,
+      "name": "Double Time",
+      "items": [
+        3004
+      ],
+      "source": "curated",
+      "tip": "Hit the same champion with two different spells in quick succession to gain mana and deal bonus damage."
+    },
+    {
+      "id": 3039,
+      "name": "Salvation",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Stand near allies as you approach the trigger. Use the knockback to peel for wounded carries."
+    },
+    {
+      "id": 3048,
+      "name": "Bouncing Bees",
+      "items": [
+        3078,
+        3508,
+        3031
+      ],
+      "source": "curated",
+      "avoid": "No on-hit on bees",
+      "tip": "After casting, bounce a heavy hit through a minion into a champion. Favor Spellblade or crit."
+    },
+    {
+      "id": 3049,
+      "name": "Armored Impact",
+      "items": [
+        6665,
+        3075,
+        3110,
+        3143,
+        3036,
+        3033
+      ],
+      "source": "curated",
+      "avoid": "No Ethereal proc",
+      "tip": "Cast, then attack. Stack armor with Jak’Sho. Enemy armor shred reduces both your defense and your next hit."
+    },
+    {
+      "id": 3051,
+      "name": "Blue Barrier",
+      "items": [
+        2522,
+        3065
+      ],
+      "source": "curated",
+      "tip": "Spend mana to shield incoming damage. Check remaining mana before another costly rotation."
+    },
+    {
+      "id": 3052,
+      "name": "Hands off the Talent",
+      "items": [
+        2523,
+        3094
+      ],
+      "source": "curated",
+      "tip": "Attack from the edge of your range. Firecannon and Hexoptics reward careful spacing."
+    },
+    {
+      "id": 3053,
+      "name": "Mosh Monster",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Cast as enemies close for the health boost and slow. Tag takedowns to strengthen future casts."
+    },
+    {
+      "id": 3055,
+      "name": "Ultimate Recursion",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Look for an extra R window before the enemy ultimate returns. Ping your team before engaging."
+    },
+    {
+      "id": 3058,
+      "name": "Tickle Monster",
+      "items": [
+        3153,
+        3302,
+        3091,
+        6672,
+        3124
+      ],
+      "source": "curated",
+      "tip": "Favor repeated on-hits. AD converts to attack speed, so check how much of your spell damage you give up."
+    },
+    {
+      "id": 3059,
+      "name": "No Mana, No Problem",
+      "items": [
+        3003,
+        3119
+      ],
+      "source": "curated",
+      "tip": "Item mana becomes AP. Start a Tear line early only if the completed item still fits."
+    },
+    {
+      "id": 3060,
+      "name": "One Hit Wonder",
+      "items": [],
+      "source": "curated",
+      "avoid": "Pick Purist FIRST",
+      "tip": "Stack global haste for damage on the chosen spell. Take Purist first and check the bound slot before adding Bread."
+    },
+    {
+      "id": 3063,
+      "name": "Gift of the Drowned",
+      "items": [
+        3084,
+        3814,
+        3161,
+        3748
+      ],
+      "source": "curated",
+      "tip": "Bonus health turns into lethality. Use early health already owned and avoid starting Heartsteel late."
+    },
+    {
+      "id": 3071,
+      "name": "Brass Blast",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Charge from the side. Knock divers off your carry or push an exposed target toward your team."
+    },
+    {
+      "id": 3075,
+      "name": "Recoil",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Check your landing spot before firing. Use the recoil to kite away from divers."
+    },
+    {
+      "id": 3078,
+      "name": "The Boom and the Bass",
+      "items": [
+        3087,
+        3085
+      ],
+      "source": "curated",
+      "tip": "Cast, then attack for damage and speed. Use the burst of movement to set up the next hit."
+    },
+    {
+      "id": 3079,
+      "name": "Totentanz",
+      "items": [
+        4645,
+        126697
+      ],
+      "source": "curated",
+      "tip": "Blink in only when a takedown is within reach. Missing the deadline costs your life."
+    },
+    {
+      "id": 3081,
+      "name": "Weapon of Destiny",
+      "items": [
+        6695,
+        4645,
+        4646,
+        3036,
+        3033,
+        3135,
+        2517,
+        3072,
+        6621,
+        6665,
+        3084
+      ],
+      "source": "curated",
+      "avoid": "Skip IE (trap)",
+      "tip": "Choose the first legendary carefully. Favor Shadowflame on AP, Endless Hunger on AD or Dawncore on enchanters."
+    },
+    {
+      "id": 3085,
+      "name": "Flow of Spirit",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Cast before attacking to use the full attack speed window."
+    },
+    {
+      "id": 3086,
+      "name": "BEES!!!",
+      "items": [
+        124011,
+        3004,
+        3074,
+        3087,
+        4646
+      ],
+      "source": "curated",
+      "avoid": "Avoid on-hit detours",
+      "tip": "Aim the ready hive at a cluster for four on-hits per enemy. Favor kit stacks over buying an item just for the hive."
+    },
+    {
+      "id": 3088,
+      "name": "CRIMSON COBALT",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Attack marked targets immediately for bonus damage and a shorter spell cooldown."
+    },
+    {
+      "id": 3094,
+      "name": "Lich Brain",
+      "items": [
+        3084,
+        4633
+      ],
+      "source": "curated",
+      "tip": "Turn bonus health into AP. Add Riftmaker if you can stay in the fight."
+    },
+    {
+      "id": 3116,
+      "name": "Take'em Down Down Down",
+      "items": [
+        2510
+      ],
+      "source": "curated",
+      "tip": "Attack and cast on one target to finish the stack, deal missing-health damage and heal."
+    },
+    {
+      "id": 3118,
+      "name": "Arcane Axiom",
+      "items": [
+        6696
+      ],
+      "source": "curated",
+      "tip": "Tag several targets before a takedown. Stack Axiom Arc on AD casters for faster ultimate resets."
+    },
+    {
+      "id": 3121,
+      "name": "Fruitify",
+      "items": [
+        3065
+      ],
+      "source": "curated",
+      "tip": "Collect fruit after a takedown to restore health and mana before escorting the next wave."
+    },
+    {
+      "id": 3123,
+      "name": "Jeweled Bracelet",
+      "items": [
+        3031,
+        4645
+      ],
+      "source": "curated",
+      "tip": "Build crit for the marked spell. Check which slot is empowered before buying Infinity Edge."
+    },
+    {
+      "id": 3129,
+      "name": "Sap Magic",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Weave spells between attacks to bring the next heal and bonus hit forward."
+    },
+    {
+      "id": 3131,
+      "name": "Still Here",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Attack the nearest safe target as health drops. Keep an escape ready for burst."
+    },
+    {
+      "id": 3132,
+      "name": "Heavy Is The Crown",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Use takedowns to stack damage. Stay behind peel as your movement slows and protect stacks between fights."
+    },
+    {
+      "id": 3134,
+      "name": "Lonely Warrior",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Trade near multiple enemies to gain resists and attack speed. Wait for allied follow-up."
+    },
+    {
+      "id": 3149,
+      "name": "Group Hug",
+      "items": [
+        2526,
+        6621,
+        6617
+      ],
+      "source": "curated",
+      "tip": "Target a wounded ally beside teammates to spread the recast. Stack heal and shield power."
+    },
+    {
+      "id": 3150,
+      "name": "Upgrade Stormsurge",
+      "items": [
+        4646
+      ],
+      "source": "curated",
+      "tip": "Burst a target in the middle of the group so Stormsurge can mark nearby enemies."
+    },
+    {
+      "id": 3159,
+      "name": "RISE",
+      "items": [
+        6696,
+        4645
+      ],
+      "source": "curated",
+      "tip": "Finish a champion with the marked spell to unlock the recast. An assist gives no reset."
+    },
+    {
+      "id": 3163,
+      "name": "Enchanting Butterflies",
+      "items": [
+        6621,
+        6620,
+        6617,
+        124011
+      ],
+      "source": "curated",
+      "avoid": "Skip Heartsteel and raw AP",
+      "tip": "Maximize effective healing and shield volume across allies. Build Helia and Dawncore. Poke at seven stacks to refill Helia."
+    },
+    {
+      "id": 3170,
+      "name": "HEAVY",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the Q upgrade if Q drives your rotation. Land it after allied crowd control."
+    },
+    {
+      "id": 3171,
+      "name": "POWER",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the W upgrade when a well-timed W changes the fight. Save it for the first commitment."
+    },
+    {
+      "id": 3172,
+      "name": "THRASH",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the E upgrade if you can use E reliably. Plan your next position before casting."
+    },
+    {
+      "id": 3173,
+      "name": "DOOM",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Take the R upgrade for a decisive teamfight. Wait out the enemy’s best answer before committing."
+    },
+    {
+      "id": 3262,
+      "name": "Slime Time",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Step onto the blob after hitting a champion. Skip it if the enemy can punish the pickup."
+    },
+    {
+      "id": 3263,
+      "name": "Steadfaster Presence",
+      "items": [
+        6665,
+        2504,
+        4401,
+        3075,
+        3143
+      ],
+      "source": "curated",
+      "tip": "Buy resists for the main threat. Use the stronger defenses at low health to survive a second rotation."
+    },
+    {
+      "id": 3264,
+      "name": "Mystic Guard",
+      "items": [
+        6665,
+        4401,
+        2504,
+        3065
+      ],
+      "source": "curated",
+      "tip": "Stack MR against repeated magic damage. Choose Kaenic against burst or Force of Nature for longer fights."
+    },
+    {
+      "id": 3265,
+      "name": "Fortified",
+      "items": [
+        6665,
+        3075,
+        3143,
+        3110
+      ],
+      "source": "curated",
+      "tip": "Stack bonus armor. Take Frozen Heart against rapid attacks, Randuin’s against crit or Thornmail against sustain."
+    },
+    {
+      "id": 12317,
+      "name": "Pandora's Box",
+      "items": [],
+      "source": "curated",
+      "allowLocalItems": true,
+      "tip": "Reroll weak picks into prismatics. Keep your current set if your build depends on a conversion or quest."
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "allies" : [
+    {
+      "champion" : "Example archer",
+      "damage" : "physical",
+      "role" : "ranged damage",
+      "tags" : [
+        "attack",
+        "crit"
+      ],
+      "visibleItemTags" : [
+
+      ]
+    },
+    {
+      "champion" : "Example guardian",
+      "damage" : "mixed",
+      "role" : "frontline",
+      "tags" : [
+        "frontline",
+        "shield"
+      ],
+      "visibleItemTags" : [
+
+      ]
+    }
+  ],
+  "champion" : "Example spellcaster",
+  "enemies" : [
+    {
+      "champion" : "Example fire mage",
+      "damage" : "magic",
+      "role" : "damage",
+      "tags" : [
+        "spell",
+        "burst"
+      ],
+      "visibleItemTags" : [
+
+      ]
+    },
+    {
+      "champion" : "Example ice mage",
+      "damage" : "magic",
+      "role" : "control",
+      "tags" : [
+        "spell",
+        "cc"
+      ],
+      "visibleItemTags" : [
+
+      ]
+    },
+    {
+      "champion" : "Example storm mage",
+      "damage" : "magic",
+      "role" : "damage",
+      "tags" : [
+        "spell",
+        "poke"
+      ],
+      "visibleItemTags" : [
+
+      ]
+    }
+  ],
+  "freshness" : "illustrative",
+  "gold" : 900,
+  "heldAugments" : [
+    {
+      "effect" : "Fictional exercise effect: benefits spell use and haste.",
+      "id" : "demo-held-spell",
+      "name" : "Practice spell focus",
+      "tags" : [
+        "spell",
+        "haste"
+      ]
+    }
+  ],
+  "items" : [
+    {
+      "components" : [
+        {
+          "cost" : 350,
+          "id" : "demo-component-wand",
+          "name" : "Example wand"
+        }
+      ],
+      "cost" : 2400,
+      "effect" : "Fictional spell damage and haste item.",
+      "id" : "demo-item-spell",
+      "name" : "Example spell focus",
+      "tags" : [
+        "spell",
+        "magic-damage",
+        "haste"
+      ]
+    },
+    {
+      "components" : [
+        {
+          "cost" : 450,
+          "id" : "demo-component-cloak",
+          "name" : "Example cloak"
+        }
+      ],
+      "cost" : 2400,
+      "effect" : "Fictional magic-resist and health item.",
+      "exclusiveGroup" : "demo-defense",
+      "id" : "demo-item-mr",
+      "name" : "Example magic ward",
+      "tags" : [
+        "magic-resist",
+        "health"
+      ]
+    },
+    {
+      "components" : [
+        {
+          "cost" : 400,
+          "id" : "demo-component-plate",
+          "name" : "Example plate"
+        }
+      ],
+      "cost" : 2200,
+      "effect" : "Fictional armor and health item.",
+      "exclusiveGroup" : "demo-defense",
+      "id" : "demo-item-armor",
+      "name" : "Example armor guard",
+      "tags" : [
+        "armor",
+        "health"
+      ]
+    },
+    {
+      "components" : [
+        {
+          "cost" : 350,
+          "id" : "demo-component-wand",
+          "name" : "Example wand"
+        }
+      ],
+      "cost" : 2300,
+      "effect" : "Fictional anti-heal effect applied by spells.",
+      "id" : "demo-item-antiheal",
+      "name" : "Example healing check",
+      "tags" : [
+        "anti-heal",
+        "spell"
+      ]
+    },
+    {
+      "components" : [
+        {
+          "cost" : 500,
+          "id" : "demo-component-bow",
+          "name" : "Example bow"
+        }
+      ],
+      "cost" : 2500,
+      "effect" : "Fictional attack-speed and on-hit item.",
+      "id" : "demo-item-attack",
+      "name" : "Example attack focus",
+      "tags" : [
+        "attack",
+        "on-hit",
+        "attack-speed"
+      ]
+    }
+  ],
+  "offeredAugments" : [
+    {
+      "effect" : "Fictional exercise effect: adds a benefit after casting spells; exact interactions are unspecified.",
+      "id" : "demo-offer-spell",
+      "name" : "Practice spell echo",
+      "tags" : [
+        "spell",
+        "haste"
+      ]
+    },
+    {
+      "effect" : "Fictional exercise effect: benefits repeated attacks and on-hit effects.",
+      "id" : "demo-offer-attack",
+      "name" : "Practice attack rhythm",
+      "tags" : [
+        "attack",
+        "on-hit",
+        "attack-speed"
+      ]
+    },
+    {
+      "effect" : "Fictional exercise effect: provides a shield while taking a frontline role.",
+      "id" : "demo-offer-guard",
+      "name" : "Practice team guard",
+      "tags" : [
+        "shield",
+        "frontline"
+      ]
+    }
+  ],
+  "ownedItemIDs" : [
+
+  ],
+  "patch" : "Example rules v1 — not a League patch",
+  "schemaVersion" : 1,
+  "selfTags" : [
+    "spell",
+    "magic-damage",
+    "burst"
+  ],
+  "sourceLabel" : "Bundled fictional exercise; manually authored effects and costs",
+  "title" : "Illustrative magic-threat exercise"
+}
