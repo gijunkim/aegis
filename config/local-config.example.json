@@ -8,5 +8,6 @@
     "~/Library/Logs/Aegis"
   ],
   "replaysDir": "~/Documents/League of Legends/Replays",
-  "cacheDir": "~/Library/Caches/local.aegis.app/item-icons"
+  "cacheDir": "~/Library/Caches/local.aegis.app/item-icons",
+  "lcuLockfile": ""
 }

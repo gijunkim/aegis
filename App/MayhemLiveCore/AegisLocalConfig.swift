@@ -19,6 +19,7 @@ public struct AegisLocalConfig: Equatable, Sendable {
         public var additionalLogsDirs: [String]?
         public var replaysDir: String?
         public var cacheDir: String?
+        public var lcuLockfile: String?
         public var preferredModel: String?
     }
 
@@ -32,6 +33,7 @@ public struct AegisLocalConfig: Equatable, Sendable {
     public let additionalLogDirectories: [URL]
     public let replaysDirectory: URL
     public let iconCacheDirectory: URL
+    public let lcuLockfileOverride: URL?
     public let preferredModel: String?
 
     public var allLogDirectories: [URL] {
@@ -138,6 +140,8 @@ public struct AegisLocalConfig: Equatable, Sendable {
             home: homeDirectory,
             isDirectory: true
         )
+        let lcuLockfileOverride: URL? = (nonEmpty(environment["AEGIS_LCU_LOCKFILE"]) ?? nonEmpty(file?.lcuLockfile))
+            .map { expandPath($0, home: homeDirectory, isDirectory: false) }
         let preferredModel = nonEmpty(environment["AEGIS_PREFERRED_MODEL"]) ?? nonEmpty(file?.preferredModel)
 
         return AegisLocalConfig(
@@ -149,6 +153,7 @@ public struct AegisLocalConfig: Equatable, Sendable {
             additionalLogDirectories: additionalLogDirectories,
             replaysDirectory: replaysDirectory,
             iconCacheDirectory: iconCacheDirectory,
+            lcuLockfileOverride: lcuLockfileOverride,
             preferredModel: preferredModel
         )
     }

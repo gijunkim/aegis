@@ -300,7 +300,7 @@ import MayhemLiveCore
         let session = URLSession(configuration: config)
         defer { session.invalidateAndCancel() }
         var request = URLRequest(url: url)
-        request.setValue("Mozilla/5.0 MayhemCoach", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mozilla/5.0 Aegis", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 40_000_000 else { throw URLError(.badServerResponse) }
         return data

@@ -106,7 +106,7 @@ struct MayhemMatchReviewView: View {
             Image(systemName: "rectangle.stack").font(.largeTitle).foregroundStyle(reviewGold)
             Text("No matched games yet").font(.title3.bold())
             Text(report.unavailable
-                 ? "The local replay or session folder is missing or unavailable."
+                 ? "Play an ARAM: Mayhem match with Aegis running and save the replay in League to see debriefs here. Replays and session logs stay strictly on your Mac."
                  : "Save a replay for a game played with Aegis, then refresh. Only unambiguous lineups count.")
                 .foregroundStyle(reviewMuted)
         }

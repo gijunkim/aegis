@@ -14,6 +14,7 @@ struct AegisLocalConfigTests {
         #expect(config.additionalLogDirectories.map(\.path) == [home.appendingPathComponent("Library/Logs/Aegis").path])
         #expect(config.replaysDirectory.path == home.appendingPathComponent("Documents/League of Legends/Replays").path)
         #expect(config.iconCacheDirectory.path == home.appendingPathComponent("Library/Caches/local.aegis.app/item-icons").path)
+        #expect(config.lcuLockfileOverride == nil)
         #expect(config.preferredModel == nil)
     }
 
@@ -29,6 +30,7 @@ struct AegisLocalConfigTests {
           "matchStatsDir": "/var/tmp/stats",
           "logsDir": "~/custom/logs-main",
           "additionalLogsDirs": ["~/custom/logs-old"],
+          "lcuLockfile": "~/custom/LoL/lockfile",
           "preferredModel": "model-from-file"
         }
         """
@@ -46,6 +48,7 @@ struct AegisLocalConfigTests {
         #expect(config.matchStatsDirectory.path == "/var/tmp/stats")
         #expect(config.liveLogsDirectory.path == root.appendingPathComponent("custom/logs-main").path)
         #expect(config.additionalLogDirectories.map(\.path) == [root.appendingPathComponent("custom/logs-old").path])
+        #expect(config.lcuLockfileOverride?.path == root.appendingPathComponent("custom/LoL/lockfile").path)
         #expect(config.preferredModel == "model-from-env")
     }
 

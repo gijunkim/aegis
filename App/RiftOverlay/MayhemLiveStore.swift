@@ -78,6 +78,16 @@ import RiftCore
         fightClockAudioEnabled = defaults?.bool(forKey: Self.clockAudioKey) ?? false
         healthVisionEnabled = defaults?.object(forKey: Self.healthVisionKey) as? Bool ?? true
         personalDraftEnabled = defaults?.bool(forKey: AstraPreference.personalDraft) ?? false
+        overlayEnabled = defaults?.object(forKey: OverlayPreference.enabled) as? Bool ?? true
+        showRecommendedItems = defaults?.object(forKey: OverlayPreference.showItems) as? Bool ?? true
+        champSelectEnabled = defaults?.object(forKey: OverlayPreference.champSelect) as? Bool ?? true
+        overlayLeft = defaults?.object(forKey: OverlayPreference.dockLeft) as? Bool ?? true
+        if let savedOpacity = defaults?.object(forKey: OverlayPreference.opacity) as? Double, savedOpacity.isFinite {
+            overlayOpacity = min(1.0, max(0.55, savedOpacity))
+        }
+        if let savedScale = defaults?.object(forKey: OverlayPreference.scale) as? Double, savedScale.isFinite {
+            overlayScale = min(1.35, max(0.80, savedScale))
+        }
         coachSnapshot = liveRequest ?? { try await provider.liveCoach(input: $0, model: $1) }
         reviewSnapshot = review ?? { try await provider.review(input: $0, model: $1) }
         dataObserver = self.data.objectWillChange.sink { [weak self] in
@@ -98,6 +108,14 @@ import RiftCore
         static let model = "aegis.astra.selectedModel.v1"
         static let personalDraft = "aegis.draft.localComfort.v1"
         static let debrief = "aegis.astra.postGame.v1"
+    }
+    enum OverlayPreference {
+        static let enabled = "aegis.overlay.enabled.v1"
+        static let showItems = "aegis.overlay.showItems.v1"
+        static let champSelect = "aegis.overlay.champSelect.v1"
+        static let dockLeft = "aegis.overlay.dockLeft.v1"
+        static let opacity = "aegis.overlay.opacity.v1"
+        static let scale = "aegis.overlay.scale.v1"
     }
     private let defaults: UserDefaults?
     var preferences: UserDefaults? { isPreview ? nil : defaults }
@@ -173,8 +191,15 @@ import RiftCore
 
     var clockWindow: MayhemClockWindow?
 
-    @Published var overlayEnabled = true
-    @Published var showRecommendedItems = true { didSet { offers.invalidate() } }
+    @Published var overlayEnabled = true {
+        didSet { preferences?.set(overlayEnabled, forKey: OverlayPreference.enabled) }
+    }
+    @Published var showRecommendedItems = true {
+        didSet {
+            preferences?.set(showRecommendedItems, forKey: OverlayPreference.showItems)
+            offers.invalidate()
+        }
+    }
 
     @Published var personalHistory = MayhemPersonalHistory()
     @Published var personalDraftEnabled = false {
@@ -188,13 +213,20 @@ import RiftCore
     @Published var champSelectEnabled = true {
         didSet {
             guard champSelectEnabled != oldValue else { return }
+            preferences?.set(champSelectEnabled, forKey: OverlayPreference.champSelect)
             lobbyPoller.invalidate()
             syncLiveWatchers()
         }
     }
-    @Published var overlayLeft = true
-    @Published var overlayOpacity = 0.94
-    @Published var overlayScale = 1.0
+    @Published var overlayLeft = true {
+        didSet { preferences?.set(overlayLeft, forKey: OverlayPreference.dockLeft) }
+    }
+    @Published var overlayOpacity = 0.94 {
+        didSet { preferences?.set(overlayOpacity, forKey: OverlayPreference.opacity) }
+    }
+    @Published var overlayScale = 1.0 {
+        didSet { preferences?.set(overlayScale, forKey: OverlayPreference.scale) }
+    }
     // The lobby disappears before the first game poll. Consume its declaration
     // once, even on a mismatch. Never save either selection to preferences.
     @Published var draftIntent: MayhemBuildIntent = .auto

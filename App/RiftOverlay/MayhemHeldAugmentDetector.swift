@@ -107,7 +107,7 @@ actor MayhemHeldAugmentDetector {
                 group.addTask {
                     guard !Task.isCancelled, validIconURL(entry.key) else { return nil }
                     var request = URLRequest(url: entry.key)
-                    request.setValue("Mozilla/5.0 MayhemCoach", forHTTPHeaderField: "User-Agent")
+                    request.setValue("Mozilla/5.0 Aegis", forHTTPHeaderField: "User-Agent")
                     for attempt in 0...1 {
                         do {
                             let (data, response) = try await session.data(for: request)

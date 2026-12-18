@@ -13,7 +13,6 @@ if [[ -f "$LOCAL_ENV" && ! -L "$LOCAL_ENV" ]]; then
         value="${line#*=}"
         [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
         if [[ -z "${!key+x}" ]]; then
-            # Strip matching surrounding quotes if present.
             if [[ "$value" == \"*\" && "$value" == *\" ]]; then
                 value="${value:1:${#value}-2}"
             elif [[ "$value" == \'*\' && "$value" == *\' ]]; then
@@ -25,18 +24,43 @@ if [[ -f "$LOCAL_ENV" && ! -L "$LOCAL_ENV" ]]; then
     done < "$LOCAL_ENV"
 fi
 
-OUTPUT_DIR="${1:-${AEGIS_OUTPUT_DIR:-}}"
-if [[ -z "$OUTPUT_DIR" ]]; then
-    echo "Usage: package_aegis.sh OUTPUT_DIRECTORY (or set AEGIS_OUTPUT_DIR in config/local.env)" >&2
-    exit 2
-fi
+INSTALL_OVERRIDE=""
+POSITIONAL_OUTPUT=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --install)
+            INSTALL_OVERRIDE="1"
+            shift
+            ;;
+        --no-install)
+            INSTALL_OVERRIDE="0"
+            shift
+            ;;
+        -h|--help)
+            echo "Usage: package_aegis.sh [--install|--no-install] [OUTPUT_DIRECTORY]"
+            exit 0
+            ;;
+        *)
+            if [[ -z "$POSITIONAL_OUTPUT" ]]; then
+                POSITIONAL_OUTPUT="$1"
+                shift
+            else
+                echo "Unexpected argument: $1" >&2
+                exit 2
+            fi
+            ;;
+    esac
+done
+
+OUTPUT_DIR="${POSITIONAL_OUTPUT:-${AEGIS_OUTPUT_DIR:-$ROOT_DIR/dist}}"
 OUTPUT_DIR="${OUTPUT_DIR/#\~/$HOME}"
-INSTALL_APPS="${INSTALL_TO_APPLICATIONS:-0}"
+INSTALL_APPS="${INSTALL_OVERRIDE:-${INSTALL_TO_APPLICATIONS:-0}}"
 BUNDLE_ID="${AEGIS_BUNDLE_ID:-local.aegis.app}"
 SIGNING_IDENTITY="${AEGIS_SIGNING_IDENTITY:--}"
 INSTALL_DIR="${AEGIS_INSTALL_DIR:-/Applications}"
 INSTALL_DIR="${INSTALL_DIR/#\~/$HOME}"
 INSTALLED_APP="$INSTALL_DIR/Aegis.app"
+HOST_ARCH="$(uname -m)"
 
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
@@ -46,7 +70,7 @@ STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 
 BUNDLE="$STAGE_DIR/Aegis.app"
-ARCHIVE="$OUTPUT_DIR/Aegis-macOS-arm64.zip"
+ARCHIVE="$OUTPUT_DIR/Aegis-macOS-${HOST_ARCH}.zip"
 
 ./script/swift_coach.sh build -c release --product Aegis -j 4
 BIN_DIR="$(./script/swift_coach.sh build -c release --show-bin-path)"

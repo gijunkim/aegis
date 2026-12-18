@@ -226,7 +226,7 @@ import MayhemLiveCore
         let session = URLSession(configuration: config, delegate: MayhemIconRedirectGuard(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         var request = URLRequest(url: url)
-        request.setValue("Mozilla/5.0 MayhemCoach", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mozilla/5.0 Aegis", forHTTPHeaderField: "User-Agent")
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         if [408, 429, 500, 502, 503, 504].contains(http.statusCode) { throw URLError(.resourceUnavailable) }

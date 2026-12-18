@@ -90,11 +90,33 @@ actor MayhemLCUChampSelectClient {
 
         static func discover() -> Connection? {
             let home = FileManager.default.homeDirectoryForCurrentUser
-            let candidates = [
+            var candidates: [URL] = []
+            if let overrideURL = AegisLocalConfig.current.lcuLockfileOverride {
+                candidates.append(overrideURL)
+            }
+            for app in NSWorkspace.shared.runningApplications {
+                let bid = app.bundleIdentifier?.lowercased() ?? ""
+                let name = app.localizedName?.lowercased() ?? ""
+                guard bid.contains("leagueclient") || name.contains("leagueclient"),
+                      var bundle = app.bundleURL else { continue }
+                // Walk up from LeagueClientUx.app inside League of Legends.app/Contents/LoL/.
+                for _ in 0..<5 {
+                    let candidate = bundle.appendingPathComponent("lockfile")
+                    if !candidates.contains(candidate) { candidates.append(candidate) }
+                    let nested = bundle.appendingPathComponent("Contents/LoL/lockfile")
+                    if !candidates.contains(nested) { candidates.append(nested) }
+                    let parent = bundle.deletingLastPathComponent()
+                    if parent == bundle { break }
+                    bundle = parent
+                }
+            }
+            for standard in [
                 URL(fileURLWithPath: "/Applications/League of Legends.app/Contents/LoL/lockfile"),
                 home.appendingPathComponent("Applications/League of Legends.app/Contents/LoL/lockfile"),
                 home.appendingPathComponent("Library/Application Support/Riot Games/League of Legends/lockfile")
-            ]
+            ] where !candidates.contains(standard) {
+                candidates.append(standard)
+            }
             for url in candidates {
                 guard let text = try? String(contentsOf: url, encoding: .utf8),
                       let parsed = parseLockfile(text) else { continue }
