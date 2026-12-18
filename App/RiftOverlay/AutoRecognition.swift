@@ -148,9 +148,38 @@ enum MayhemPicker {
         }
     }
 
+    static let anvilVocabulary: [String] = MayhemShardKind.allCases.map(\.rawValue) +
+        MayhemShardTier.allCases.map(\.rawValue) + [
+            "Attack Damage", "Ability Power", "Ability Haste", "Attack Speed", "Armor",
+            "Magic Resist", "Magic Resistance", "Health", "Critical Strike Chance",
+            "Crit Chance", "Critical Strike Damage", "Lethality", "Armor Penetration",
+            "Magic Penetration", "Move Speed", "Movement Speed", "Omnivamp",
+            "Heal & Shield Power", "Tenacity", "Two Random Shards", "Shardholder Value"
+        ]
+
     // A title is enough to isolate the picker, even if overlapping reads
     // disagree on the only visible lane and we must withhold every badge.
     static func anvil(in lines: [RecognizedLine]) -> (visible: Bool, shards: [ScannedShard]) {
+        let parsed = parseAnvilLanes(in: lines)
+        return (parsed.visible, parsed.shards)
+    }
+
+    /// Prefer the accurate OCR pass per lane instead of concatenating fast and
+    /// accurate lines together. Mixing both passes creates false digit/unit
+    /// conflicts in MayhemStatAnvil.parse and causes roll values to oscillate.
+    /// Fall back to fast-pass lines only for lanes where accurate OCR saw no title.
+    static func anvil(accurate: [RecognizedLine], fallback: [RecognizedLine]) -> (visible: Bool, shards: [ScannedShard]) {
+        let primary = parseAnvilLanes(in: accurate)
+        let secondary = parseAnvilLanes(in: fallback)
+        guard primary.visible || secondary.visible else { return (false, []) }
+        var byLane = Dictionary(uniqueKeysWithValues: primary.shards.map { ($0.lane, $0) })
+        for shard in secondary.shards where !primary.titleLanes.contains(shard.lane) && byLane[shard.lane] == nil {
+            byLane[shard.lane] = shard
+        }
+        return (true, (0..<3).compactMap { byLane[$0] })
+    }
+
+    private static func parseAnvilLanes(in lines: [RecognizedLine]) -> (visible: Bool, titleLanes: Set<Int>, shards: [ScannedShard]) {
         var visible = lines.filter { (0.16...0.84).contains($0.x) && (0.23...0.82).contains($0.y) &&
             $0.confidence >= 0.5 && $0.height >= 0.008 }
         // Require adjacent centred fragments in the same lane. A description
@@ -166,7 +195,8 @@ enum MayhemPicker {
             }
         }
         let titles = visible.filter { MayhemStatAnvil.isShardTitle($0.text) }
-        guard !titles.isEmpty else { return (false, []) }
+        guard !titles.isEmpty else { return (false, [], []) }
+        let titleLanes = Set(titles.compactMap { StableCards.slot(for: $0.x) })
         let grouped = Dictionary(grouping: visible) { StableCards.slot(for: $0.x) }
         let shards: [ScannedShard] = (0..<3).compactMap { lane in
             guard let title = titles.filter({ StableCards.slot(for: $0.x) == lane })
@@ -178,7 +208,7 @@ enum MayhemPicker {
             return ScannedShard(lane: lane, anchor: CGPoint(x: title.x, y: title.y + title.height / 2 + 0.025),
                                 shard: shard)
         }
-        return (true, shards)
+        return (true, titleLanes, shards)
     }
 }
 
@@ -345,9 +375,9 @@ actor CardScanner {
         if anvil.visible {
             let detail = autoreleasepool {
                 (try? GameFrameRecognition.fastCardTitleLines(image: image, catalog: catalog,
-                    recognitionLanguages: recognitionLanguages, accurateWords: MayhemShardKind.allCases.map(\.rawValue))) ?? []
+                    recognitionLanguages: recognitionLanguages, accurateWords: MayhemPicker.anvilVocabulary)) ?? []
             }
-            anvil = MayhemPicker.anvil(in: lines + detail)
+            anvil = MayhemPicker.anvil(accurate: detail, fallback: lines)
             usedFallback = true
         }
         let ocrMs = (CFAbsoluteTimeGetCurrent() - ocrStart) * 1000

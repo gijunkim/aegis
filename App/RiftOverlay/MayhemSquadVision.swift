@@ -53,6 +53,8 @@ struct MayhemVisionFrame {
         let x, y, width, thickness: Int
         let fraction: Double
         let hasResource: Bool
+        var hasColoredResource: Bool = false
+        var hasGoldTrim: Bool = false
     }
 
     func gauge(seedX: Int, y: Int, ally: Bool) -> Bar? {
@@ -118,15 +120,50 @@ struct MayhemVisionFrame {
 
         // A resource fill can be much shorter or longer than HP. Anchor it
         // at the same left edge and check a contiguous run below the HP band.
+        // For circular ally portraits, also detect yellow/red resource bars
+        // (energy/fury) and manaless dark troughs bounded by the metallic frame.
         let slack = max(2, h / 2)
+        let trimStart = min(height - 1, bottom + max(1, h - 1))
+        let trimEnd = min(height - 1, bottom + h + 3)
+        var goldTrim = false
+        var lowerFrame = false
+        if ally && trimStart <= trimEnd {
+            for row in trimStart...trimEnd {
+                var golds = 0, bright = 0
+                for x in left..<right {
+                    let p = pixel(x, row)
+                    if p.goldTrim { golds += 1 }
+                    if p.luma >= 45 { bright += 1 }
+                }
+                if golds * 10 >= length * 7 { goldTrim = true }
+                if bright * 10 >= length * 7 { lowerFrame = true }
+            }
+        }
         for row in (bottom + 1)...(bottom + h) {
             var x = left
-            while x < left + slack, !pixel(x, row).blueResource { x += 1 }
+            while x < left + slack, !(ally ? pixel(x, row).anyResource : pixel(x, row).blueResource) { x += 1 }
             let first = x
-            while x < right + slack, pixel(x, row).blueResource { x += 1 }
+            while x < right + slack, (ally ? pixel(x, row).anyResource : pixel(x, row).blueResource) { x += 1 }
             guard x - first >= max(3, length / 8), x < right + slack else { continue }
             return .init(x: left, y: top, width: length, thickness: h,
-                         fraction: Double(fill) / Double(length), hasResource: true)
+                         fraction: Double(fill) / Double(length), hasResource: true,
+                         hasColoredResource: true, hasGoldTrim: goldTrim)
+        }
+        if ally && lowerFrame {
+            var darkRows = 0
+            for row in (bottom + 1)...(bottom + h) {
+                var dark = 0
+                for x in left..<right {
+                    let p = pixel(x, row)
+                    if p.luma < 40 && p.muted { dark += 1 }
+                }
+                if dark * 20 >= length * 17 { darkRows += 1 }
+            }
+            if darkRows >= max(2, h - 2) {
+                return .init(x: left, y: top, width: length, thickness: h,
+                             fraction: Double(fill) / Double(length), hasResource: true,
+                             hasColoredResource: false, hasGoldTrim: goldTrim)
+            }
         }
         return nil
     }
@@ -198,9 +235,14 @@ extension UInt32 {
     @inline(__always) var redBar: Bool { r >= 140 && r - g > 69 && r - b > 54 }
     @inline(__always) fileprivate var redFringe: Bool { r > g + 35 && r > b + 28 && luma < 90 }
     @inline(__always) fileprivate var blueResource: Bool { b >= 97 && b - r > 49 && b - g >= 16 }
+    @inline(__always) fileprivate var yellowResource: Bool { r >= 155 && g >= 120 && r - b >= 65 && g - b >= 45 }
+    @inline(__always) fileprivate var furyResource: Bool { r >= 145 && r - b >= 55 && r - g >= 18 }
+    @inline(__always) fileprivate var anyResource: Bool { blueResource || yellowResource || furyResource }
+    @inline(__always) fileprivate var goldTrim: Bool { r >= 75 && r - b >= 38 && g - b >= 22 && r >= g }
     @inline(__always) var rail: Bool { r < 38 && g < 42 && b < 48 }
     @inline(__always) var trough: Bool { r < 84 && g < 86 && b < 93 && abs(r - g) <= 25 && abs(g - b) <= 28 }
     @inline(__always) var brightOrb: Bool { greenBar && g >= 184 && r < 143 && b < 160 }
+    @inline(__always) var circularOrb: Bool { g >= 145 && g - r >= 75 && g - b >= 20 && r < 145 }
     @inline(__always) var ink: Bool { r >= 172 && g >= 154 && b >= 99 && abs(r - g) < 65 }
     @inline(__always) var luma: Int { (r + 2 * g + b) / 4 }
     @inline(__always) var muted: Bool { abs(r - g) <= 17 && abs(g - b) <= 17 }

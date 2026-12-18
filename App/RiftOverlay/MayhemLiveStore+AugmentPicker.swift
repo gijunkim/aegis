@@ -24,6 +24,7 @@ extension MayhemLiveStore {
 
     @MainActor final class PickerState {
         var stable = StableCards()
+        var stableShards = StableShards()
         var anvilVisible = false
         var visibleRarities: [Int: String] = [:]
         var rerolls = MayhemRerollHistory()
@@ -42,7 +43,14 @@ extension MayhemLiveStore {
     }
 
     func observePicker(_ result: ScannedHints) {
-        let anvil = result.anvilVisible || !result.shards.isEmpty
+        let rawAnvil = result.anvilVisible || !result.shards.isEmpty
+        let stabilizedShards = picker.stableShards.observe(
+            result.shards,
+            anvilVisible: rawAnvil,
+            hasRegularOffer: !rawAnvil && result.choiceVisible && !result.cards.isEmpty,
+            now: result.capturedAt
+        )
+        let anvil = rawAnvil || !stabilizedShards.isEmpty
         picker.anvilVisible = anvil
         if !anvil, result.choiceVisible {
             let observed = Set(result.cards.map(\.id))
@@ -50,8 +58,8 @@ extension MayhemLiveStore {
                 .merging(result.visibleRarities) { _, fresh in fresh }
             if picker.visibleRarities != tiers { picker.visibleRarities = tiers; offers.invalidate() }
         } else if !picker.visibleRarities.isEmpty { picker.visibleRarities = [:]; offers.invalidate() }
-        if shardCards != result.shards {
-            shardCards = result.shards
+        if shardCards != stabilizedShards {
+            shardCards = stabilizedShards
             refreshShards()
         }
         // Only an earlier genuine augment press can survive a transition
@@ -483,9 +491,10 @@ extension MayhemLiveStore {
         if picker.activeOfferSnapshot != nil { logSelection(retry ? "awaiting_scan_retry" : reason, at: now) }
         if !retry { clearOfferSnapshot() }
         picker.lastChoiceVisible = false
-        cards = []; picker.stable = StableCards()
+        cards = []; picker.stable = StableCards(); picker.stableShards.reset()
         picker.anvilVisible = false
         picker.visibleRarities = [:]
+        tactics.clearShardPricingSnapshot()
         if !shardCards.isEmpty { shardCards = []; shardAdvice = [] }
         if !manualOffers, !offeredIDs.isEmpty { offeredIDs = []; reanalyze() }
     }

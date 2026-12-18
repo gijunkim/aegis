@@ -52,6 +52,7 @@ enum MayhemAllyHUDDetector {
         guard bars.allSatisfy({ $0.hasResource == ref.hasResource &&
                   abs($0.width - ref.width) <= edgeTolerance && abs($0.thickness - ref.thickness) <= edgeTolerance })
         else { return nil }
+        if ref.hasResource && !bars.contains(where: { $0.hasColoredResource || $0.hasGoldTrim }) { return nil }
         let size = ref.width, tolerance = max(1, size / 16)
         var found: Reading?
         for horizontal in [false, true] {
@@ -83,7 +84,7 @@ enum MayhemAllyHUDDetector {
                             let bar = sorted[index]
                             guard abs(sx - bar.x) <= tolerance && abs(sy - bar.y) <= tolerance else { valid = false; break }
                             index += 1
-                        } else if !emptySlot(frame, sx, sy, size, first.thickness) {
+                        } else if !emptySlot(frame, sx, sy, size, first.thickness, circular: ref.hasResource) {
                             valid = false
                             break
                         }
@@ -128,12 +129,28 @@ enum MayhemAllyHUDDetector {
             }
         }
         guard rim >= 7 else { return false }
-        return dead ? muted >= 22 && high < 135 && high - low >= 12 :
+        return dead ? muted >= 22 && (circular ? low < 110 && high < 245 : high < 135) && high - low >= 12 :
             muted < 22 && high >= 91 && high - low >= 34
     }
 
-    private static func emptySlot(_ frame: MayhemVisionFrame, _ x: Int, _ y: Int, _ w: Int, _ h: Int) -> Bool {
-        guard portrait(frame, x, y, w, dead: true), frame.pixel(x - 1, y).rail, frame.pixel(x + w, y).rail else { return false }
+    private static func emptySlot(_ frame: MayhemVisionFrame, _ x: Int, _ y: Int, _ w: Int, _ h: Int,
+                                  circular: Bool = false) -> Bool {
+        guard portrait(frame, x, y, w, dead: true, circular: circular) else { return false }
+        if circular {
+            // Circular ally HUD hides HP/resource bars while dead and draws a
+            // bright red respawn countdown across the lower edge of the disc.
+            var green = 0, redTimer = 0
+            let top = max(0, y - h * 2), bottom = min(frame.height - 1, y + h * 2)
+            for row in top...bottom {
+                for col in x..<(x + w) {
+                    let p = frame.pixel(col, row)
+                    if row >= y && row < y + h && p.greenBar { green += 1 }
+                    if p.redBar { redTimer += 1 }
+                }
+            }
+            return green == 0 && redTimer >= max(4, w / 9)
+        }
+        guard frame.pixel(x - 1, y).rail, frame.pixel(x + w, y).rail else { return false }
         var trough = 0
         for col in x..<(x + w) {
             let p = frame.pixel(col, y + h / 2)
@@ -147,22 +164,27 @@ enum MayhemAllyHUDDetector {
     /// dark perimeter. An isolated green pixel or a green costume is insufficient.
     private static func readyOrb(_ frame: MayhemVisionFrame, _ bar: Bar) -> Bool {
         let size = bar.width
-        let radius = max(2, size / 12)
-        let outer = radius + max(2, size / 20)
-        let minY = max(outer, bar.y - size * 11 / 10)
-        let minX = bar.x + size * 73 / 100
-        let maxX = min(frame.width - outer - 1, bar.x + size * 11 / 10)
-        guard minX < maxX, minY < bar.y - size * 7 / 10 else { return false }
-        for y in minY..<(bar.y - size * 7 / 10) {
-            for x in minX...maxX where frame.pixel(x, y).brightOrb {
+        let circular = bar.hasResource
+        let radius = max(2, circular ? (size * 13) / 100 : size / 12)
+        let outer = radius + max(2, circular ? size / 16 : size / 20)
+        let minY = max(outer, bar.y - size * (circular ? 130 : 110) / 100)
+        let maxY = bar.y - size * (circular ? 85 : 70) / 100
+        let minX = bar.x + size * (circular ? 30 : 73) / 100
+        let maxX = min(frame.width - outer - 1, bar.x + size * (circular ? 70 : 110) / 100)
+        guard minX < maxX, minY < maxY else { return false }
+        @inline(__always) func matches(_ pixel: UInt32) -> Bool {
+            circular ? pixel.circularOrb : pixel.brightOrb
+        }
+        for y in minY..<maxY {
+            for x in minX...maxX where matches(frame.pixel(x, y)) {
                 var core = 0, rim = 0, axes = 0, corners = 0
                 for (dx, dy) in [(1,0), (-1,0), (0,1), (0,-1), (1,1), (1,-1), (-1,1), (-1,-1)] {
                     let d = max(1, radius / 2)
-                    if frame.pixel(x + dx * d, y + dy * d).brightOrb { core += 1 }
+                    if matches(frame.pixel(x + dx * d, y + dy * d)) { core += 1 }
                     let axial = dx == 0 || dy == 0
                     // The green disc reaches its radius on both axes, but
                     // the corners of its bounding square should be dark.
-                    if frame.pixel(x + dx * radius, y + dy * radius).brightOrb {
+                    if matches(frame.pixel(x + dx * radius, y + dy * radius)) {
                         if axial { axes += 1 } else { corners += 1 }
                     }
                     let edge = axial ? outer : max(2, outer * 3 / 4)

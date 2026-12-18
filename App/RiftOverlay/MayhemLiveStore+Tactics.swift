@@ -9,6 +9,25 @@ extension MayhemLiveStore {
     }
 
     @MainActor final class TacticalState {
+        struct ShardPricingSnapshot {
+            struct StructuralKey: Equatable {
+                let championKey: String
+                let level: Int
+                let ownedItems: [Int]
+                let heldAugments: [Int]
+                let heldConfirmed: Bool
+                let buildIntent: MayhemBuildIntent
+                let spellRanks: [String: Int]?
+                let enemyItems: [[Int]]
+                let catalogRevision: Int
+                let critBucket: Int?
+            }
+
+            let key: StructuralKey
+            let liveStats: MayhemLivePlayerStats?
+            let liveCrit: Double?
+        }
+
         var bridgeState: MayhemBridgeState?
         fileprivate var relicClock = MayhemRelicClock()
         var scoreboardRoster: MayhemScoreboardRoster?
@@ -22,7 +41,12 @@ extension MayhemLiveStore {
         fileprivate var visionExpiry: Task<Void, Never>?
         fileprivate var lastVisionLog = Date.distantPast
         fileprivate var liveCrit: Double?
+        fileprivate var shardPricing: ShardPricingSnapshot?
         var spikes = MayhemSpikeTracker()
+
+        func clearShardPricingSnapshot() {
+            shardPricing = nil
+        }
     }
 
     var teamSignals: [String] { planCache.livePressure?.summonerSignals ?? [] }
@@ -135,12 +159,47 @@ extension MayhemLiveStore {
         }
     }
 
+    private static func shardCritBucket(_ crit: Double?) -> Int? {
+        guard let crit, crit.isFinite, crit >= 0 else { return nil }
+        if crit >= 1 { return 21 }
+        return Int((crit * 20).rounded(.down))
+    }
+
     func refreshShards() {
         let ranked: [MayhemShardAdvice]
         if let context, data.loaded, !shardCards.isEmpty, isLive || isPreview {
+            let effectiveCrit = context.liveStats?.critChance ?? tactics.liveCrit
+            let structuralKey = TacticalState.ShardPricingSnapshot.StructuralKey(
+                championKey: context.championKey,
+                level: context.level,
+                ownedItems: context.ownedItemIDs.sorted(),
+                heldAugments: context.heldAugmentIDs.sorted(),
+                heldConfirmed: context.heldSelectionConfirmed,
+                buildIntent: context.buildIntent,
+                spellRanks: context.spellRanks,
+                enemyItems: context.enemies.map { $0.items.sorted() },
+                catalogRevision: data.revision,
+                critBucket: Self.shardCritBucket(effectiveCrit)
+            )
+            // Keep a steady live-stat baseline while a Stat Anvil stays open so
+            // transient combat buffs (Conqueror, Bloodmail HP ticks, AS steroids,
+            // Force of Nature stacks) do not make shard scores jump every 750 ms.
+            // Structural changes (items, level, augments, intent, crit cap/step)
+            // refresh the baseline immediately.
+            let pricing: TacticalState.ShardPricingSnapshot
+            if let existing = tactics.shardPricing, existing.key == structuralKey,
+               existing.liveStats != nil || context.liveStats == nil {
+                pricing = existing
+            } else {
+                pricing = .init(key: structuralKey, liveStats: context.liveStats, liveCrit: tactics.liveCrit)
+                tactics.shardPricing = pricing
+            }
             ranked = MayhemStatAnvil.rank(shardCards.map(\.shard), context: context, catalog: data.catalog,
-                                          liveCritChance: tactics.liveCrit, liveStats: context.liveStats)
-        } else { ranked = [] }
+                                          liveCritChance: pricing.liveCrit, liveStats: pricing.liveStats)
+        } else {
+            tactics.clearShardPricingSnapshot()
+            ranked = []
+        }
         if shardAdvice != ranked { shardAdvice = ranked }
     }
 
@@ -251,6 +310,8 @@ extension MayhemLiveStore {
     func clearTactics() {
         picker.anvilVisible = false
         picker.visibleRarities = [:]
+        picker.stableShards.reset()
+        tactics.clearShardPricingSnapshot()
         if !shardCards.isEmpty { shardCards = [] }
         if !shardAdvice.isEmpty { shardAdvice = [] }
         if !pivots.hunt.isEmpty || !pivots.diffs.isEmpty { pivots = .init() }

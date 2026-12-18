@@ -44,6 +44,10 @@ struct MayhemStatAnvilTests {
             #expect(Engine.parse(["Armor Shard", line])?.rolls.isEmpty == true)
         }
         #expect(Engine.parse(["Attack Damage Shard", "18 Attack Damage (10-20)"])?.rolls == [.attackDamage: 18])
+        // Stray unsigned numbers (reroll counters, champion levels, prices) must
+        // neither parse as bare rolls nor conflict with a labeled stat line.
+        #expect(Engine.parse(["Attack Damage Shard", "+24 Attack Damage", "2", "16", "750"])?.rolls == [.attackDamage: 24])
+        #expect(Engine.parse(["Attack Damage Shard", "2", "16"])?.rolls.isEmpty == true)
     }
 
     @Test func compoundRollsRetainIndependentUnits() {

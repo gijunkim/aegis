@@ -123,4 +123,96 @@ struct MayhemStatAnvilIntegrationTests {
         store.enterStandby(status: "Standby")
         #expect(store.shardCards.isEmpty && store.shardAdvice.isEmpty)
     }
+
+    @Test func accurateAnvilPassIgnoresFastPassDigitConflicts() {
+        let fast = [
+            line("Attack Damage Shard", 0.31, 0.56), line("+14 AD", 0.31, 0.46),
+            line("Armor Shard", 0.50, 0.56), line("+18 Armor", 0.50, 0.46),
+            line("Health Shard", 0.69, 0.56), line("+240 HP", 0.69, 0.46)
+        ]
+        let accurate = [
+            line("Attack Damage Shard", 0.31, 0.56), line("Gold", 0.31, 0.67), line("+24 AD", 0.31, 0.46),
+            // Lane 1 has a title conflict in accurate OCR -> must remain withheld even if fast saw Armor Shard.
+            line("Armor Shard", 0.50, 0.56), line("Health Shard", 0.50, 0.56)
+            // Lane 2 omitted from accurate OCR -> rescued from fast pass.
+        ]
+        let merged = MayhemPicker.anvil(accurate: accurate, fallback: fast)
+        #expect(merged.visible)
+        #expect(merged.shards.map(\.lane) == [0, 2])
+        #expect(merged.shards[0].shard.rolls == [.attackDamage: 24] && merged.shards[0].shard.tier == .gold)
+        #expect(merged.shards[1].shard.kind == .health && merged.shards[1].shard.rolls == [.health: 240])
+    }
+
+    @Test func statAnvilStabilizerPreventsRollTierAnchorAndDropoutFlicker() throws {
+        let store = setup()
+        store.observePicker(picker(at: 0.0, shards: reads))
+        let initialCards = store.shardCards
+        let initialAdvice = store.shardAdvice
+        #expect(initialCards.count == 3 && initialAdvice.filter(\.best).count == 1)
+
+        // Sub-threshold anchor jitter, dropped tier/roll, and 1-frame wrong digit must not flicker.
+        let noisy = [
+            ScannedShard(lane: 0, anchor: .init(x: initialCards[0].anchor.x + 0.01, y: initialCards[0].anchor.y - 0.015),
+                         shard: .init(kind: .crit, tier: nil, rolls: [:])),
+            ScannedShard(lane: 1, anchor: .init(x: initialCards[1].anchor.x - 0.01, y: initialCards[1].anchor.y + 0.015),
+                         shard: .init(kind: .magicResist, tier: nil, rolls: [.magicResist: 10])),
+            // Lane 2 temporarily dropped out for one frame.
+        ]
+        store.observePicker(picker(at: 0.2, shards: noisy))
+        #expect(store.shardCards == initialCards)
+        #expect(store.shardAdvice == initialAdvice)
+
+        // Single transient full-picker miss (< 0.55s) holds steady without closing panels.
+        store.observePicker(.init(cards: [], skillAnchors: [:], summary: "", capturedAt: start.addingTimeInterval(0.4)))
+        #expect(store.shardCards == initialCards && store.shardAdvice == initialAdvice)
+
+        // Two consecutive agreeing frames commit a real reroll cleanly.
+        let rerolled = [
+            ScannedShard(lane: 0, anchor: .init(x: 0.31, y: 0.56), shard: .init(kind: .attackDamage, tier: .gold, rolls: [.attackDamage: 28])),
+            initialCards[1], initialCards[2]
+        ]
+        store.observePicker(picker(at: 0.6, shards: rerolled))
+        #expect(store.shardCards[0].shard.kind == .crit)
+        store.observePicker(picker(at: 0.8, shards: rerolled))
+        #expect(store.shardCards[0].shard.kind == .attackDamage && store.shardCards[0].shard.rolls == [.attackDamage: 28])
+
+        // Two consecutive absent frames dismiss cleanly.
+        store.observePicker(.init(cards: [], skillAnchors: [:], summary: "", capturedAt: start.addingTimeInterval(1.0)))
+        #expect(store.shardCards.count == 3)
+        store.observePicker(.init(cards: [], skillAnchors: [:], summary: "", capturedAt: start.addingTimeInterval(1.2)))
+        #expect(store.shardCards.isEmpty && store.shardAdvice.isEmpty)
+    }
+
+    @Test func combatBuffStatFluctuationsDoNotChurnOpenStatAnvilScores() throws {
+        let store = setup()
+        var ctx = try #require(store.context)
+        ctx.liveStats = MayhemLivePlayerStats(abilityHaste: 10, abilityPower: 0, armor: 80,
+                                              attackDamage: 200, attackSpeed: 1.5,
+                                              critChance: 0.25, critDamage: 1.75,
+                                              magicResist: 50, maxHealth: 2200)
+        store.context = ctx
+        let hand = [
+            ScannedShard(lane: 0, anchor: .init(x: 0.31, y: 0.56), shard: .init(kind: .attackDamage, tier: .gold, rolls: [.attackDamage: 24])),
+            ScannedShard(lane: 1, anchor: .init(x: 0.50, y: 0.56), shard: .init(kind: .attackSpeed, tier: .gold, rolls: [.attackSpeed: 24])),
+            ScannedShard(lane: 2, anchor: .init(x: 0.69, y: 0.56), shard: .init(kind: .armor, tier: .silver, rolls: [.armor: 18]))
+        ]
+        store.observePicker(picker(at: 0.0, shards: hand))
+        let baseline = store.shardAdvice
+        #expect(baseline.count == 3 && baseline[0].score > 0)
+
+        // Temporary mid-fight buffs (AD/AS steroids, HP regen ticks) keep the same baseline.
+        ctx.liveStats = MayhemLivePlayerStats(abilityHaste: 10, abilityPower: 0, armor: 130,
+                                              attackDamage: 320, attackSpeed: 2.4,
+                                              critChance: 0.25, critDamage: 1.75,
+                                              magicResist: 50, maxHealth: 2200)
+        store.context = ctx
+        store.reanalyze()
+        #expect(store.shardAdvice == baseline)
+
+        // Structural change (buying an item) refreshes the pricing baseline immediately.
+        ctx.ownedItemIDs = [3031]
+        store.context = ctx
+        store.reanalyze()
+        #expect(store.shardAdvice != baseline)
+    }
 }

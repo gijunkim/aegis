@@ -61,8 +61,9 @@ private final class MayhemPanel: NSPanel {
     private var shardKeys: [Int: ShardKey] = [:]
     private struct ShardKey: Equatable {
         let advice: MayhemShardAdvice
-        let width: CGFloat
-        let scale: CGFloat
+        let widthTenths: Int
+        let heightTenths: Int
+        let scaleMilli: Int
     }
 
     func hideAll() {
@@ -265,9 +266,15 @@ private final class MayhemPanel: NSPanel {
             let lane = card.lane
             guard let frame = frames[lane] else { continue }
             let panel = shardPanels[lane] ?? makePanel()
-            let key = ShardKey(advice: advice, width: frame.width / scale, scale: scale)
+            let contentWidth = frame.width / scale
+            let key = ShardKey(
+                advice: advice,
+                widthTenths: Int((contentWidth * 10).rounded()),
+                heightTenths: Int((frame.height * 10).rounded()),
+                scaleMilli: Int((scale * 1000).rounded())
+            )
             if shardKeys[lane] != key {
-                panel.contentView = NSHostingView(rootView: MayhemStatAnvilBadge(advice: advice, contentWidth: key.width)
+                panel.contentView = NSHostingView(rootView: MayhemStatAnvilBadge(advice: advice, contentWidth: contentWidth)
                     .scaleEffect(scale, anchor: .topLeading)
                     .frame(width: frame.width, height: frame.height, alignment: .topLeading)
                     .preferredColorScheme(.dark))

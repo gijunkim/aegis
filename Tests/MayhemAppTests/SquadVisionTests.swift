@@ -304,6 +304,78 @@ private struct ArenaFrame {
         }
     }
 
+    @Test func circularTeamHandlesManalessEnergyDeadTimersAndTopCenterReadyOrbs() throws {
+        for (w, h) in [(1024, 576), (1600, 900)] {
+            var art = ArenaFrame(w, h)
+            let size = Int((Double(h) / 23.0).rounded()), thick = max(3, h / 150)
+            let y = h * 72 / 100, pitch = Double(size) * 1.38
+            let radius = size * 3 / 5, rim = max(2, size / 9)
+            let black = ArenaFrame.rgb(19, 19, 19)
+            let goldBorder = ArenaFrame.rgb(104, 76, 30)
+            let hps = [0.49, 0.97, 0.59, 0.0]
+            // Slot 0: blue mana, cooldown dial; Slot 1: yellow energy, glowing 12 o'clock orb;
+            // Slot 2: manaless dark trough with gold trim, glowing 12 o'clock orb;
+            // Slot 3: dead grayscale portrait (bright highlights) + red countdown timer, no HP bar.
+            for i in 0..<4 {
+                let x = w - w / 90 - size - Int((Double(3 - i) * pitch).rounded())
+                let cx = x + size / 2, cy = y - radius
+                for dy in -radius...radius {
+                    for dx in -radius...radius {
+                        let r2 = dx * dx + dy * dy
+                        guard r2 <= radius * radius else { continue }
+                        let shade = dx + dy > 0
+                        let artColor = i == 3
+                            ? (shade ? ArenaFrame.rgb(185, 185, 185) : ArenaFrame.rgb(22, 22, 22))
+                            : (shade ? ArenaFrame.rgb(177, 124, 91) : ArenaFrame.rgb(52, 42, 70))
+                        art.rect(cx + dx, cy + dy, 1, 1, r2 > (radius - rim) * (radius - rim) ? black : artColor)
+                    }
+                }
+                if i < 3 {
+                    let fill = Int((Double(size) * hps[i]).rounded())
+                    art.rect(x - 1, y - 1, size + 2, thick * 2 + 3, goldBorder)
+                    art.rect(x, y, size, thick * 2 + 1, black)
+                    art.rect(x, y, fill, thick, ArenaFrame.rgb(0, 205, 48))
+                    if i == 0 {
+                        art.rect(x, y + thick + 1, size - 1, max(2, thick - 2), ArenaFrame.rgb(0, 157, 246))
+                    } else if i == 1 {
+                        art.rect(x, y + thick + 1, size * 3 / 4, max(2, thick - 2), ArenaFrame.rgb(228, 196, 48))
+                    }
+                    // Top-center 12 o'clock bezel: cooldown pie (blue) on slot 0, ready emerald-mint gem on slots 1 & 2.
+                    let ox = x + size / 2, oy = y - size * 108 / 100
+                    let r = max(2, (size * 13) / 100), outer = r + max(2, size / 16)
+                    for dy in -outer...outer {
+                        for dx in -outer...outer {
+                            let d2 = dx * dx + dy * dy
+                            guard d2 <= outer * outer else { continue }
+                            if d2 <= r * r {
+                                let c = i == 0
+                                    ? ArenaFrame.rgb(18, 44, 78)
+                                    : (d2 <= max(1, (r / 2) * (r / 2)) ? ArenaFrame.rgb(81, 255, 226) : ArenaFrame.rgb(0, 188, 146))
+                                art.rect(ox + dx, oy + dy, 1, 1, c)
+                            } else {
+                                art.rect(ox + dx, oy + dy, 1, 1, black)
+                            }
+                        }
+                    }
+                } else {
+                    // Red respawn countdown across lower edge of dead circular portrait.
+                    art.rect(cx - 2, y - 2, 5, thick + 4, ArenaFrame.rgb(245, 10, 10))
+                }
+            }
+            let frame = try #require(MayhemVisionFrame(art.image))
+            let allies = try #require(MayhemAllyHUDDetector.locate(frame, alive: 3))
+            #expect(allies.layout.horizontal && allies.layout.circular)
+            #expect(allies.health.count == 3)
+            #expect(zip(allies.health, [0.49, 0.97, 0.59]).allSatisfy { abs($0 - $1) <= 0.03 })
+            #expect(allies.ready == [false, true, true])
+        }
+        // Negative control: circular dead slot without a red respawn timer must fail closed.
+        var noTimer = ArenaFrame(1600, 900)
+        noTimer.roundTeam()
+        let f = try #require(MayhemVisionFrame(noTimer.image))
+        #expect(MayhemAllyHUDDetector.locate(f, alive: 3) == nil)
+    }
+
     @Test func compactGaugesStillRequireIndependentEvidence() throws {
         for (w, h) in [(1024, 576), (1600, 900)] {
             for kind in 0..<3 {

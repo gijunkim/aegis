@@ -117,7 +117,11 @@ public enum MayhemStatAnvil {
     public static func isShardTitle(_ line: String) -> Bool { title(line) != nil }
 
     private static let number = #"([0-9]{1,4}(?:[.,][0-9]{1,2})?)\s*%?"#
-    private static let bare = try! NSRegularExpression(pattern: #"^(?:gain\s*)?\+?\s*"# + number + #"[.!]?$"#)
+    // Require an explicit +, %, or "gain" prefix so stray bare digits (reroll
+    // counters, levels, timers) can never parse as or conflict with a roll.
+    private static let bare = try! NSRegularExpression(
+        pattern: #"^(?:(?:gain\s*\+?\s*|\+\s*)"# + number + #"|([0-9]{1,4}(?:[.,][0-9]{1,2})?)\s*%)[.!]?$"#
+    )
     private static let ranges = try! NSRegularExpression(pattern: #"\d+(?:[.,]\d+)?\s*%?\s*(?:[-–—]|to)\s*\+?\d+(?:[.,]\d+)?\s*%?"#)
     private static let amounts: [MayhemShardKind: NSRegularExpression] = {
         Dictionary(uniqueKeysWithValues: MayhemShardKind.allCases.map { kind in
@@ -156,7 +160,9 @@ public enum MayhemStatAnvil {
                 let limit: Double = part == .fortune || part == .health ? 5000 : 150
                 let expressions = [amounts[part], kind.parts.count == 1 ? bare : nil].compactMap { $0 }
                 var conflict = false
-                search: for expression in expressions {
+                search: for (exprIndex, expression) in expressions.enumerated() {
+                    // Only fall back to bare "+N" / "N%" parsing when no labeled stat line matched.
+                    if exprIndex > 0, rolls[part] != nil { break }
                     for line in text {
                         guard let match = expression.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) else { continue }
                         for i in 1..<match.numberOfRanges {

@@ -154,6 +154,8 @@ extension MayhemLiveStore {
         journal.loggedScan = ScanIdentity()
         logHeldIfChanged(source: "reset")
         picker.stable = StableCards()
+        picker.stableShards.reset()
+        tactics.clearShardPricingSnapshot()
         reviewState.clearFingerprints()
         invalidateAI()
     }
@@ -169,5 +171,5 @@ extension MayhemLiveStore {
         capture.capturedGameSurface(now: now, frontmostPID: frontmostPID)
     }
 
-    var pickerVisible: Bool { picker.lastChoiceVisible || picker.anvilVisible || !cards.isEmpty }
+    var pickerVisible: Bool { picker.lastChoiceVisible || picker.anvilVisible || !cards.isEmpty || !shardCards.isEmpty }
 }
