@@ -215,4 +215,39 @@ struct MayhemStatAnvilIntegrationTests {
         store.reanalyze()
         #expect(store.shardAdvice != baseline)
     }
+
+    @Test func prismaticAnvilCueAndEnemyShopTicksKeepOpenAnvilSteady() throws {
+        // Standalone "Stat Anvil" pill triggers the per-column rescue pass while
+        // augment descriptions mentioning "Stat Anvil" do not.
+        #expect(MayhemPicker.hasAnvilCue(in: [line("Stat Anvil", 0.50, 0.56)]))
+        #expect(!MayhemPicker.hasAnvilCue(in: [line("Gain a Stat Anvil", 0.50, 0.56)]))
+
+        let store = setup()
+        var ctx = try #require(store.context)
+        ctx.liveStats = MayhemLivePlayerStats(abilityHaste: 85, abilityPower: 0, armor: 107,
+                                              attackDamage: 386, attackSpeed: 1.94,
+                                              critChance: 0.74, critDamage: 1.75,
+                                              magicResist: 107, maxHealth: 4389)
+        ctx.enemies = [.init(championKey: "viktor", name: "Viktor", level: 18, items: [6655])]
+        store.context = ctx
+
+        let prismatic = MayhemPicker.anvil(in: [
+            line("Omnivamp Shard", 0.309, 0.587), line("Stat Anvil", 0.309, 0.563), line("+17 X20% Omnivamp", 0.309, 0.522),
+            line("Health and Size Shard", 0.500, 0.588), line("Stat Anvil", 0.501, 0.563), line("+ 15% Health and 10% Size", 0.501, 0.522),
+            line("Move Speed Shard", 0.691, 0.587), line("Stat Anvil", 0.692, 0.562), line("+ 15.0% Move Speed and -10% Size", 0.692, 0.523)
+        ])
+        #expect(prismatic.visible && prismatic.shards.count == 3)
+        store.observePicker(picker(at: 0.0, shards: prismatic.shards))
+        let baseline = store.shardAdvice
+        #expect(baseline.count == 3)
+        #expect(baseline.allSatisfy { !$0.isEstimate })
+        #expect(baseline.filter(\.best).count == 1)
+
+        // Enemy shop ticks and transient stat shifts while dead must not churn open shard scores.
+        ctx.enemies[0].items = [6655, 3089]
+        ctx.liveStats?.attackDamage = 420
+        store.context = ctx
+        store.reanalyze()
+        #expect(store.shardAdvice == baseline)
+    }
 }

@@ -3,8 +3,8 @@ import Combine
 import SwiftUI
 
 enum AegisRelease {
-    static let version = "2.8.3"
-    static let build = 40
+    static let version = "2.8.4"
+    static let build = 41
 }
 
 @main enum MayhemCoachApp {

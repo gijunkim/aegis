@@ -155,12 +155,104 @@ import Testing
         }
         #expect(preferred { $0.ownedItemIDs.reverse() } == 6692)
         #expect(preferred { $0.ownedItemIDs = [1001, 3133, 1036] } == 6692)
+        #expect(preferred { $0.ownedItemIDs = [3008, 1036, 2022] } == 6692)
         #expect(preferred { $0.offeredAugmentIDs = [1004, 1181] } == 6692)
         #expect(preferred { $0.ownedItemIDs.append(1033) } == nil)
         #expect(preferred { $0.ownedItemIDs = [6692, 1001] } == nil)
         #expect(preferred { $0.championKey = "xinzhao" } == nil)
         #expect(preferred { $0.buildIntent = .bruiser } == nil)
         #expect(preferred { $0.heldAugmentIDs = [1004]; $0.heldSelectionConfirmed = true } == nil)
+    }
+
+    @Test func gwenUsesAPDefensesNotTankCountersAndKeepsActiveCounterThroughComponents() throws {
+        let store = try makeStore()
+        let enemies = [
+            MayhemPlayer(championKey: "pantheon", name: "Pantheon", level: 7, items: [3134], kills: 2),
+            MayhemPlayer(championKey: "thresh", name: "Thresh", level: 7, items: [1029], kills: 1),
+            MayhemPlayer(championKey: "volibear", name: "Volibear", level: 8, items: [1042, 1042], kills: 4, keystone: "Lethal Tempo"),
+            MayhemPlayer(championKey: "renekton", name: "Renekton", level: 7, items: [1036], kills: 1),
+            MayhemPlayer(championKey: "karthus", name: "Karthus", level: 8, items: [3802], kills: 3)
+        ]
+        var gwen = MayhemContext(
+            championKey: "gwen", championName: "Gwen", gold: 900, level: 8, gameTime: 203,
+            allies: ["sett", "maokai", "zeri", "sona"].map { .init(championKey: $0, name: $0, level: 7) },
+            enemies: enemies,
+            ownedItemIDs: [2510, 1001],
+            heldAugmentIDs: [1054], heldSelectionConfirmed: true,
+            momentum: .init(hotEnemyChampionKey: "volibear", hotEnemyRecentKills: 3)
+        )
+        // AP skirmisher Gwen must answer a hot physical attacker with Zhonya's, never zero-AP Frozen Heart.
+        let first = try update(store, gwen)
+        #expect(first == 3157)
+        #expect(store.analysis?.itemRoutes.first?.itemIDs.contains(3110) == false)
+
+        // Buying Cloth Armor for the recommended Zhonya's must not trigger the transient deferral bug.
+        gwen.gameTime = 215
+        gwen.gold = 300
+        gwen.ownedItemIDs = [2510, 1001, 1029]
+        #expect(try update(store, gwen) == 3157)
+
+        // Upgrading Boots while mid-component must preserve ActivePlan too.
+        gwen.gameTime = 225
+        gwen.ownedItemIDs = [2510, 3008, 1029]
+        #expect(try update(store, gwen) == 3157)
+
+        // Even if the hot streak fades right after buying Cloth Armor, keep Zhonya's
+        // instead of stranding the component in favor of Riftmaker.
+        gwen.gameTime = 240
+        gwen.momentum = nil
+        #expect(try update(store, gwen) == 3157)
+
+        // Buying a different core's component (Haunting Guise) still allows an explicit pivot.
+        gwen.gameTime = 250
+        gwen.ownedItemIDs = [2510, 3008, 1029, 3147]
+        #expect(try update(store, gwen) == 4633)
+
+        // Against a hot AP carry, AP fighter Gwen uses Banshee's Veil rather than zero-AP Force of Nature.
+        store.resetSelections()
+        gwen.ownedItemIDs = [2510, 3008]
+        gwen.momentum = .init(hotEnemyChampionKey: "karthus", hotEnemyRecentKills: 3)
+        #expect(try update(store, gwen) == 3102)
+        #expect(store.analysis?.itemRoutes.first?.itemIDs.contains(4401) == false)
+    }
+
+    @Test func tankBuyingClothArmorForRecommendedFrozenHeartDoesNotStrandComponentsWhenHotFades() throws {
+        let store = try makeStore()
+        var ornn = MayhemContext(
+            championKey: "ornn", championName: "Ornn", gold: 1000, level: 11, gameTime: 420,
+            allies: ["ahri", "jinx", "lulu", "vi"].map { .init(championKey: $0, name: $0, level: 11) },
+            enemies: [
+                .init(championKey: "vayne", name: "Vayne", level: 12, items: [3153, 3006], kills: 5),
+                .init(championKey: "ahri", name: "Ahri", level: 11, items: [6655], kills: 3),
+                .init(championKey: "shen", name: "Shen", level: 11, items: [3084], kills: 2),
+                .init(championKey: "lulu", name: "Lulu", level: 11, items: [6617], kills: 1),
+                .init(championKey: "ashe", name: "Ashe", level: 11, items: [3087], kills: 2)
+            ],
+            ownedItemIDs: [3084, 3111],
+            momentum: .init(hotEnemyChampionKey: "vayne", hotEnemyRecentKills: 3)
+        )
+        #expect(try update(store, ornn) == 3110)
+
+        // Buying two Cloth Armors (600g) keeps Frozen Heart while Vayne is hot.
+        ornn.gameTime = 430
+        ornn.ownedItemIDs = [3084, 3111, 1029, 1029]
+        #expect(try update(store, ornn) == 3110)
+
+        // When the hot streak fades, the next item must still consume both Cloth Armors
+        // (Frozen Heart, Randuin's, or Thornmail) rather than pivoting to Warmog's.
+        ornn.gameTime = 450
+        ornn.momentum = nil
+        let afterFade = try update(store, ornn)
+        #expect([3110, 3143, 3075].contains(afterFade), "unexpected pivot \(afterFade)")
+
+        // Buying Glacial Buckler (900g unique to Frozen Heart) keeps Frozen Heart locked.
+        store.resetSelections()
+        ornn.momentum = .init(hotEnemyChampionKey: "vayne", hotEnemyRecentKills: 3)
+        #expect(try update(store, ornn) == 3110)
+        ornn.gameTime = 460
+        ornn.ownedItemIDs = [3084, 3111, 3024]
+        ornn.momentum = nil
+        #expect(try update(store, ornn) == 3110)
     }
 }
 

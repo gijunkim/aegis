@@ -257,9 +257,10 @@ public enum MayhemBuildPlanner {
                 guard !possible.isEmpty else { break }
                 let activeCore = path.allSatisfy(\.boots) ? preferredFirstItemID : nil
                 // A streak can open a defensive slot and add 44–54 points.
-                // Defer that bonus only while building a core with owned parts.
+                // Defer that bonus while building a non-counter core with owned
+                // parts, but never disable urgency on the counter being built.
                 // A sustained kill lead still calls for an immediate response.
-                let building = activeCore.map { componentCredit[$0, default: 0] > 0 } == true
+                let building = activeCore.map { componentCredit[$0, default: 0] > 0 && carryCounters[$0] == nil } == true
                 let transient = building && threat.hotEnemy != nil && threat.hotEnemy != threat.killLeader &&
                     possible.contains { $0.item.id == activeCore }
                 func urgentCounter(_ item: Candidate) -> Bool {

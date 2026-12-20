@@ -5,7 +5,7 @@ import Testing
 @testable import MayhemDomainCore
 
 /// Offline comparison of complete decisions, including ordering, labels, scores and explanations.
-/// Aegis v2.8.0 build 37 covers situational cards, Wounds and stack protection.
+/// Aegis v2.8.4 build 41 routes non-tank AP fighters/assassins to AP carry defenses (Zhonya's/Banshee's).
 /// Set AEGIS_GOLDEN_OUTPUT to a fresh JSON path to
 /// compare individual decision hashes when intentionally revisiting a rule.
 /// No live catalog, account, network, player record or wall clock is an input.
@@ -208,6 +208,6 @@ struct GoldenEquivalenceTests {
             try output.write(to: URL(fileURLWithPath: String(cString: path)), options: .withoutOverwriting)
         }
         #expect(rows.count == 14_399)
-        #expect(hash == "8cdea3faadce143cd78a0777d63dceeaa7c68b350174448a1d98ac95191d28e0")
+        #expect(hash == "71826a116565b53ea8bd88a411ef31132f7b1974fccc7dfd592494e91b66c75c")
     }
 }

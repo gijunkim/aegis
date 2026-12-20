@@ -18,7 +18,6 @@ extension MayhemLiveStore {
                 let heldConfirmed: Bool
                 let buildIntent: MayhemBuildIntent
                 let spellRanks: [String: Int]?
-                let enemyItems: [[Int]]
                 let catalogRevision: Int
                 let critBucket: Int?
             }
@@ -26,6 +25,7 @@ extension MayhemLiveStore {
             let key: StructuralKey
             let liveStats: MayhemLivePlayerStats?
             let liveCrit: Double?
+            let enemies: [MayhemPlayer]
         }
 
         var bridgeState: MayhemBridgeState?
@@ -177,24 +177,25 @@ extension MayhemLiveStore {
                 heldConfirmed: context.heldSelectionConfirmed,
                 buildIntent: context.buildIntent,
                 spellRanks: context.spellRanks,
-                enemyItems: context.enemies.map { $0.items.sorted() },
                 catalogRevision: data.revision,
                 critBucket: Self.shardCritBucket(effectiveCrit)
             )
-            // Keep a steady live-stat baseline while a Stat Anvil stays open so
-            // transient combat buffs (Conqueror, Bloodmail HP ticks, AS steroids,
-            // Force of Nature stacks) do not make shard scores jump every 750 ms.
-            // Structural changes (items, level, augments, intent, crit cap/step)
-            // refresh the baseline immediately.
+            // Keep a steady live-stat and opponent baseline while a Stat Anvil
+            // stays open so transient combat buffs and enemy shop ticks do not
+            // make shard scores jump every 750 ms. Own structural changes
+            // (items, level, augments, intent, crit cap/step) refresh immediately.
             let pricing: TacticalState.ShardPricingSnapshot
             if let existing = tactics.shardPricing, existing.key == structuralKey,
                existing.liveStats != nil || context.liveStats == nil {
                 pricing = existing
             } else {
-                pricing = .init(key: structuralKey, liveStats: context.liveStats, liveCrit: tactics.liveCrit)
+                pricing = .init(key: structuralKey, liveStats: context.liveStats,
+                                liveCrit: tactics.liveCrit, enemies: context.enemies)
                 tactics.shardPricing = pricing
             }
-            ranked = MayhemStatAnvil.rank(shardCards.map(\.shard), context: context, catalog: data.catalog,
+            var stableContext = context
+            stableContext.enemies = pricing.enemies
+            ranked = MayhemStatAnvil.rank(shardCards.map(\.shard), context: stableContext, catalog: data.catalog,
                                           liveCritChance: pricing.liveCrit, liveStats: pricing.liveStats)
         } else {
             tactics.clearShardPricingSnapshot()

@@ -30,8 +30,8 @@ struct StableShards {
     private var absentFrames = 0
 
     static let anchorJitterThreshold: CGFloat = 0.025
-    static let maxLaneMissFrames = 2
-    static let maxLaneMissSeconds: TimeInterval = 0.75
+    static let maxLaneMissFrames = 3
+    static let maxLaneMissSeconds: TimeInterval = 1.0
     static let maxFullAbsenceSeconds: TimeInterval = 0.55
 
     mutating func reset() {

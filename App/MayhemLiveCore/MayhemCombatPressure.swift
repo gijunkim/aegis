@@ -128,10 +128,10 @@ extension MayhemBuildPlanner {
                 if profile.favorsAD {
                     return profile.attacks ? [MayhemItemID.witsEnd: 44, MayhemItemID.mawOfMalmortius: 38] : [MayhemItemID.mawOfMalmortius: 44]
                 }
-                if profile.mageClass && profile.favorsAP { return [MayhemItemID.bansheesVeil: 42] }
+                if profile.favorsAP && !profile.tank { return [MayhemItemID.bansheesVeil: 42] }
                 return frontline ? [MayhemItemID.forceOfNature: 40] : [:]
             case .attacks, .critical, .physical:
-                if profile.hasApToAdConversion || (profile.mageClass && profile.favorsAP && !profile.tank) {
+                if profile.hasApToAdConversion || (profile.favorsAP && !profile.tank) {
                     return [MayhemItemID.zhonyasHourglass: 44]
                 }
                 guard frontline else { return [:] }

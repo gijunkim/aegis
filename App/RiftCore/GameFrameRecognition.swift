@@ -151,6 +151,35 @@ public enum GameFrameRecognition {
                          slots: slots, top: 0.28, height: 0.48, laneCount: laneCount)
     }
 
+    /// Read each Stat Anvil column independently with accurate OCR so inline
+    /// stat icons and bright Prismatic borders do not drop the middle card.
+    public static func statAnvilColumnLines(image: CGImage,
+                                            recognitionLanguages: [String] = ["zh-Hans", "en-US"],
+                                            extraWords: [String] = []) throws -> [RecognizedLine] {
+        let w = Double(image.width), h = Double(image.height)
+        let columns = [(0.18, 0.42), (0.38, 0.62), (0.58, 0.82)]
+        var result: [RecognizedLine] = []
+        for (rawLeft, rawRight) in columns {
+            let left = AdaptiveOverlayLayout.contentX(rawLeft, width: w, height: h)
+            let right = AdaptiveOverlayLayout.contentX(rawRight, width: w, height: h)
+            let rect = CGRect(x: left * w, y: 0.24 * h,
+                              width: (right - left) * w, height: 0.48 * h).integral
+            guard let crop = image.cropping(to: rect) else { continue }
+            let observations = try lines(image: crop, catalog: [],
+                                         recognitionLanguages: recognitionLanguages,
+                                         fast: false, extraWords: extraWords,
+                                         minimumTextHeight: 0.015)
+            result += observations.map { line in
+                RecognizedLine(text: line.text,
+                               x: (rect.minX + line.x * rect.width) / w,
+                               y: (h - rect.maxY + line.y * rect.height) / h,
+                               width: line.width * rect.width / w,
+                               height: line.height * rect.height / h, confidence: line.confidence)
+            }
+        }
+        return result
+    }
+
     private static func titleColumns(image: CGImage, catalog: [AugmentRating], recognitionLanguages: [String],
                                      slots: Set<Int>, top: Double, height: Double, laneCount: Int = 3) throws -> [RecognizedLine] {
         guard !catalog.isEmpty else { return [] }
@@ -181,13 +210,14 @@ public enum GameFrameRecognition {
     }
     public static func lines(image: CGImage, catalog: [AugmentRating],
                              recognitionLanguages: [String] = ["zh-Hans", "en-US"],
-                             fast: Bool = false, extraWords: [String] = []) throws -> [RecognizedLine] {
+                             fast: Bool = false, extraWords: [String] = [],
+                             minimumTextHeight: Float = 0.008) throws -> [RecognizedLine] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = fast ? .fast : .accurate
         applyLanguages(recognitionLanguages, to: request)
         request.usesLanguageCorrection = false
         request.customWords = catalog.flatMap { [$0.name, $0.englishName ?? ""] + $0.alternateNames }.filter { !$0.isEmpty } + extraWords
-        request.minimumTextHeight = 0.008
+        request.minimumTextHeight = minimumTextHeight
         // No file write or upload: the frame and recognized strings are transient.
         try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         var lines = (request.results ?? []).compactMap { observation -> RecognizedLine? in

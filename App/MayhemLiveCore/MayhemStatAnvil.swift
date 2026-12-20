@@ -126,7 +126,7 @@ public enum MayhemStatAnvil {
     private static let amounts: [MayhemShardKind: NSRegularExpression] = {
         Dictionary(uniqueKeysWithValues: MayhemShardKind.allCases.map { kind in
             let stat = "(?:" + kind.labels + #")\b"#
-            let first = #"(?<![\w.,-])"# + number + #"\s*(?:(?:maximum|max|bonus|additional)\s+)*"# + stat
+            let first = #"(?<![0-9.,-])"# + number + #"\s*(?:(?:maximum|max|bonus|additional)\s+)*"# + stat
             let last = #"\b"# + stat + #"\s*[:+]+\s*\+?\s*"# + number + #"(?!\d|[.,]\d)"#
             return (kind, try! NSRegularExpression(pattern: first + "|" + last))
         })

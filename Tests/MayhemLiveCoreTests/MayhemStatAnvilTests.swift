@@ -48,6 +48,15 @@ struct MayhemStatAnvilTests {
         // neither parse as bare rolls nor conflict with a labeled stat line.
         #expect(Engine.parse(["Attack Damage Shard", "+24 Attack Damage", "2", "16", "750"])?.rolls == [.attackDamage: 24])
         #expect(Engine.parse(["Attack Damage Shard", "2", "16"])?.rolls.isEmpty == true)
+        // Inline colored stat icons between "+" and the value can OCR as a
+        // leading glyph glued onto the roll digits (e.g. "+17 X20% Omnivamp").
+        let vamp = try #require(Engine.parse(["Omnivamp Shard", "Stat Anvil", "+17 X20% Omnivamp"]))
+        #expect(vamp.rolls == [.omnivamp: 20] && vamp.percentRolls == [.omnivamp])
+        let hpSize = try #require(Engine.parse(["Health and Size Shard", "Stat Anvil", "+ 15% Health and 10% Size"]))
+        #expect(hpSize.rolls == [.healthAndSize: 15] && hpSize.percentRolls == [.healthAndSize])
+        let speedSize = try #require(Engine.parse(["Move Speed Shard", "Stat Anvil", "+ 15.0% Move Speed and -10% Size"]))
+        #expect(speedSize.rolls == [.moveSpeed: 15] && speedSize.percentRolls == [.moveSpeed])
+        #expect(Engine.parse(["Armor Shard", "Stat Anvil", "+V18 Armor"])?.rolls == [.armor: 18])
     }
 
     @Test func compoundRollsRetainIndependentUnits() {

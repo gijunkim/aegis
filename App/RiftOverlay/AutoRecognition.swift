@@ -150,12 +150,20 @@ enum MayhemPicker {
 
     static let anvilVocabulary: [String] = MayhemShardKind.allCases.map(\.rawValue) +
         MayhemShardTier.allCases.map(\.rawValue) + [
-            "Attack Damage", "Ability Power", "Ability Haste", "Attack Speed", "Armor",
-            "Magic Resist", "Magic Resistance", "Health", "Critical Strike Chance",
+            "Stat Anvil", "Attack Damage", "Ability Power", "Ability Haste", "Attack Speed", "Armor",
+            "Magic Resist", "Magic Resistance", "Health", "Size", "Critical Strike Chance",
             "Crit Chance", "Critical Strike Damage", "Lethality", "Armor Penetration",
             "Magic Penetration", "Move Speed", "Movement Speed", "Omnivamp",
             "Heal & Shield Power", "Tenacity", "Two Random Shards", "Shardholder Value"
         ]
+
+    static func hasAnvilCue(in lines: [RecognizedLine]) -> Bool {
+        lines.contains { line in
+            guard (0.16...0.84).contains(line.x), (0.23...0.82).contains(line.y),
+                  line.confidence >= 0.5, line.height >= 0.008 else { return false }
+            return line.text.lowercased().filter { $0.isLetter || $0.isNumber } == "statanvil"
+        }
+    }
 
     // A title is enough to isolate the picker, even if overlapping reads
     // disagree on the only visible lane and we must withhold every badge.
@@ -219,6 +227,7 @@ actor CardScanner {
     private var fallbackAt = Date.distantPast
     private var bandProbeAt = Date.distantPast
     private var lastChoiceVisible = false
+    private var lastAnvilVisible = false
     private var lastChoicePointer: GameWindow.Pointer?
     private var lastLaneCount = 3
     private var scanEpoch: UUID?
@@ -248,6 +257,7 @@ actor CardScanner {
         cachedMinimapFrame = nil
         tabBurst = TabBurst()
         lastChoiceVisible = false
+        lastAnvilVisible = false
         lastChoicePointer = nil
         invalidateSquadVision()
     }
@@ -287,6 +297,7 @@ actor CardScanner {
         if scanEpoch != heldEpoch {
             invalidateSquadVision()
             lastChoiceVisible = false
+            lastAnvilVisible = false
             lastChoicePointer = nil
             lastLaneCount = 3
             scanEpoch = heldEpoch
@@ -314,6 +325,7 @@ actor CardScanner {
                 return $0.windowID < $1.windowID
             }) else {
                 lastChoiceVisible = false
+                lastAnvilVisible = false
                 lastChoicePointer = nil
                 lastLaneCount = 3
                 invalidateSquadVision()
@@ -338,6 +350,7 @@ actor CardScanner {
         let captureMs = (CFAbsoluteTimeGetCurrent() - captureStart) * 1000
         let capturedAt = Date()
         let wasChoiceVisible = lastChoiceVisible
+        let wasAnvilVisible = lastAnvilVisible
         try Task.checkCancellation()
         let pointer = heldEpoch == nil ? nil :
             await GameWindow.Pointer.sample(pid: pid, frame: window.frame, capturedAt: capturedAt)
@@ -356,6 +369,19 @@ actor CardScanner {
         var laneCount = MayhemPicker.columns(read.cards, lines: lines, minimum: minimum)
         var anvil = MayhemPicker.anvil(in: lines)
         var usedFallback = false
+        // Stat pickers are independent, including in a four-augment match.
+        // Per-column accurate OCR reads all three cards reliably even across
+        // bright Prismatic borders and inline stat icons.
+        let probedAnvil = anvil.visible || wasAnvilVisible ||
+            (!read.hasChoiceEvidence && MayhemPicker.hasAnvilCue(in: lines))
+        if probedAnvil {
+            let detail = autoreleasepool {
+                (try? GameFrameRecognition.statAnvilColumnLines(image: image,
+                    recognitionLanguages: recognitionLanguages, extraWords: MayhemPicker.anvilVocabulary)) ?? []
+            }
+            anvil = MayhemPicker.anvil(accurate: detail, fallback: lines)
+            if anvil.visible { usedFallback = true }
+        }
         if !catalog.isEmpty && !anvil.visible && read.cards.count < laneCount {
             let active = read.hasChoiceEvidence || wasChoiceVisible
             if active || capturedAt.timeIntervalSince(bandProbeAt) >= 1.5 {
@@ -385,12 +411,10 @@ actor CardScanner {
                 }
             }
         }
-        // Stat pickers are independent, including in a four-augment match.
-        // Accurate full-width OCR preserves numerical rolls, including wrapped text.
-        if anvil.visible {
+        if !probedAnvil && anvil.visible {
             let detail = autoreleasepool {
-                (try? GameFrameRecognition.fastCardTitleLines(image: image, catalog: catalog,
-                    recognitionLanguages: recognitionLanguages, accurateWords: MayhemPicker.anvilVocabulary)) ?? []
+                (try? GameFrameRecognition.statAnvilColumnLines(image: image,
+                    recognitionLanguages: recognitionLanguages, extraWords: MayhemPicker.anvilVocabulary)) ?? []
             }
             anvil = MayhemPicker.anvil(accurate: detail, fallback: lines)
             usedFallback = true
@@ -404,6 +428,7 @@ actor CardScanner {
             pointer?.forPicker(after: lastChoicePointer) : nil
         lastChoicePointer = choiceVisible ? pickerPointer : nil
         lastChoiceVisible = choiceVisible
+        lastAnvilVisible = anvil.visible
         lastLaneCount = laneCount
         let aspect = Double(image.width) / Double(image.height)
         let savedAspect = UserDefaults.standard.double(forKey: "skillPlusAspect.v1")

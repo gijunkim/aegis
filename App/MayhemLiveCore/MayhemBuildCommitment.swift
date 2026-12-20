@@ -101,8 +101,18 @@ extension MayhemBuildPlanner {
                 if let active = commitments[current.0.item.id], active.gold > 0,
                    let part = commitments[id], part.gold == active.gold, part.unused == active.unused,
                    entry.0.item.totalCost < current.0.item.totalCost { return -.infinity }
-                let lost = componentCredit[current.0.item.id, default: 0] - componentCredit[id, default: 0]
-                return entry.1 - min(16, Double(max(0, lost)) / 40)
+                let activeCredit = componentCredit[current.0.item.id, default: 0]
+                let otherCredit = componentCredit[id, default: 0]
+                let lost = max(0, activeCredit - otherCredit)
+                let penalty: Double
+                if lost >= 300 {
+                    // Switching away strands at least one full component already bought
+                    // for the active core. Hold the recipe unless the player pivots.
+                    penalty = min(48, 28 + Double(lost - 300) / 30)
+                } else {
+                    penalty = Double(lost) / 40
+                }
+                return entry.1 - penalty
             }
             return scored.max { left, right in
                 let lhs = rank(left), rhs = rank(right)
@@ -134,6 +144,14 @@ public struct MayhemActivePlan {
         if inventory == next.inventory { return core }
         let old = MayhemCoachEngine.applyRecipe(item, owned: inventory, catalog: catalog)
         let new = MayhemCoachEngine.applyRecipe(item, owned: next.inventory, catalog: catalog)
-        return new.credit > old.credit && new.remaining == old.remaining ? core : nil
+        func coreRemaining(_ ids: [Int]) -> [Int] {
+            ids.filter { id in
+                guard let part = catalog.items[id] else { return true }
+                return !part.isBoot && part.occupiesBuildSlot
+            }
+        }
+        guard coreRemaining(new.remaining) == coreRemaining(old.remaining) else { return nil }
+        if new.remaining == old.remaining { return new.credit > old.credit ? core : nil }
+        return new.credit >= old.credit ? core : nil
     }
 }
