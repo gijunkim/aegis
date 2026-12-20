@@ -67,11 +67,8 @@ private final class MayhemPanel: NSPanel {
     }
 
     func hideAll() {
-        buildPanel?.ignoresMouseEvents = true
-        buildPanel?.orderOut(nil)
-        champSelectPanel?.orderOut(nil)
-        for (_, badge) in badges { badge.orderOut(nil) }
-        for badge in shardPanels.values { badge.orderOut(nil) }
+        releaseGameOverlays()
+        releaseChampSelectOverlay()
     }
 
     private func hideGameOverlays() {
@@ -81,11 +78,40 @@ private final class MayhemPanel: NSPanel {
         for badge in shardPanels.values { badge.orderOut(nil) }
     }
 
+    private func releaseGameOverlays() {
+        buildPanel?.ignoresMouseEvents = true
+        buildPanel?.contentView = nil
+        buildPanel?.close()
+        buildPanel = nil
+        lastScale = 0
+        lastBuildSize = .zero
+        for (_, badge) in badges { badge.contentView = nil; badge.close() }
+        badges.removeAll()
+        badgeKeys.removeAll()
+        for badge in shardPanels.values { badge.contentView = nil; badge.close() }
+        shardPanels.removeAll()
+        shardKeys.removeAll()
+    }
+
+    private func releaseChampSelectOverlay() {
+        champSelectPanel?.contentView = nil
+        champSelectPanel?.close()
+        champSelectPanel = nil
+        lastChampSelectAdvice = nil
+        lastChampSelectPatch = nil
+        lastDraftIntent = nil
+        lastGameplan = nil
+    }
+
     private func updateChampSelect(_ store: MayhemLiveStore) {
         guard store.champSelectEnabled, !store.isLive,
               let advice = store.champSelectAdvice,
               let client = LeagueClientSurface.current(), client.foreground else {
-            champSelectPanel?.orderOut(nil)
+            if !store.champSelectEnabled || store.isLive || store.champSelectAdvice == nil {
+                releaseChampSelectOverlay()
+            } else {
+                champSelectPanel?.orderOut(nil)
+            }
             return
         }
         let width = MayhemChampSelectOverlayView.compactWidth
@@ -128,11 +154,11 @@ private final class MayhemPanel: NSPanel {
 
     func update(_ store: MayhemLiveStore) {
         if !store.isLive {
-            hideGameOverlays()
+            releaseGameOverlays()
             updateChampSelect(store)
             return
         }
-        champSelectPanel?.orderOut(nil)
+        releaseChampSelectOverlay()
         guard store.overlayEnabled, let game = store.capturedGameSurface ?? GameSurface.current(), game.foreground else {
             hideGameOverlays()
             return

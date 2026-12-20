@@ -25,6 +25,8 @@ import RiftCore
     func stop() {
         task?.cancel()
         task = nil
+        let scanner = self.scanner
+        Task(priority: .utility) { await scanner.releaseIdleResources() }
     }
 
     func startIfNeeded(store: MayhemLiveStore) {
@@ -34,6 +36,7 @@ import RiftCore
             var cachedScanCatalog: [AugmentRating] = []
             while !Task.isCancelled, let self, let store {
                 guard GameWindow.isRunning else {
+                    await self.scanner.releaseIdleResources()
                     self.task = nil
                     return
                 }

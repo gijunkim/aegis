@@ -109,20 +109,36 @@ enum MayhemHUDKeyLocator {
             return true
         }
         guard drawn else { return [] }
-        // Each pass must find a complete row independently. Do not
-        // assemble letters from unrelated scales or locations.
+        // Each pass searches independently first; for the two bright passes
+        // (140 and 100), gradient-shaded keycaps can split across thresholds
+        // (e.g. Q/W/R cleanest at 140, E cleanest at 100), so combine those
+        // two candidate pools before falling back to muted passes.
+        var brightPool = [[MayhemHUDKey]](repeating: [], count: labels.count)
         for threshold: UInt8 in [140, 100, 74, 60] {
             if Task.isCancelled { break }
-            let row = search(pixels, width: width, height: height, rect: rect, w: w, h: h,
-                             threshold: threshold, diagnostics: &diagnostics)
-            if !row.isEmpty { return row }
+            let result = search(pixels, width: width, height: height, rect: rect, w: w, h: h,
+                                threshold: threshold, diagnostics: &diagnostics)
+            if !result.row.isEmpty { return result.row }
+            if threshold >= 100 {
+                for idx in labels.indices {
+                    for key in result.candidates[idx] where !brightPool[idx].contains(where: {
+                        abs($0.x - key.x) < 0.004 && abs($0.y - key.y) < 0.004
+                    }) {
+                        brightPool[idx].append(key)
+                    }
+                }
+                if threshold == 100 {
+                    let merged = matchRow(candidates: brightPool, w: w, h: h)
+                    if !merged.isEmpty { return merged }
+                }
+            }
         }
         return []
     }
 
     private static func search(_ pixels: [UInt8], width: Int, height: Int, rect: CGRect,
                                w: Double, h: Double, threshold: UInt8,
-                               diagnostics: inout MayhemHUDKeyDiagnostics) -> [MayhemHUDKey] {
+                               diagnostics: inout MayhemHUDKeyDiagnostics) -> (row: [MayhemHUDKey], candidates: [[MayhemHUDKey]]) {
         var count = 0
         var lit = pixels.indices.map { i in
             guard pixels[i] >= threshold else { return false }
@@ -134,7 +150,7 @@ enum MayhemHUDKeyLocator {
             return true
         }
         diagnostics.lit = max(diagnostics.lit, count)
-        guard count >= 32, count < width * height * 3 / 4 else { return [] }
+        guard count >= 32, count < width * height * 3 / 4 else { return ([], Array(repeating: [], count: labels.count)) }
         var candidates = [[MayhemHUDKey]](repeating: [], count: labels.count)
         var examined = 0
         defer {
@@ -165,12 +181,11 @@ enum MayhemHUDKeyLocator {
             let gw = right - left + 1, gh = bottom - top + 1
             guard gw >= 3, gh >= 5, Double(gh) >= h * 0.0045, Double(gh) <= h * 0.034,
                   (0.44...1.75).contains(Double(gw) / Double(gh)), ink >= 8, ink < gw * gh else { continue }
-            // Muted letters must be isolated on a dark keycap. Reject
-            // highlights against bright spell art and mana bars.
+            // Muted letters must be isolated on a dark keycap. Keep threshold 100
+            // open to gradient-shaded bright keycaps whose lower bar dips below 140.
             if threshold < 140 || gh < 6 {
                 guard top >= 2, left >= 2, bottom + 2 < height, right + 2 < width else { continue }
-                // Higher-contrast shapes were already examined at 140.
-                if threshold < 140, (top...bottom).contains(where: { y in
+                if threshold < 100, (top...bottom).contains(where: { y in
                     (left...right).contains { pixels[y * width + $0] >= 190 }
                 }) { continue }
                 var dark = 0
@@ -185,14 +200,18 @@ enum MayhemHUDKeyLocator {
                 guard dark * 2 >= 3 * (gw + gh) else { continue }
             }
             examined += 1
-            guard examined <= 90, !Task.isCancelled else { return [] }
+            guard examined <= 180, !Task.isCancelled else { return ([], candidates) }
             let glyph = Glyph(x: left, y: top, width: gw, height: gh, pixels: pixels, stride: width, threshold: threshold)
             guard let index = classify(glyph, threshold: threshold) else { continue }
             let x = (rect.minX + Double(left + right + 1) / 2) / w
             let y = 1 - (rect.minY + Double(top + bottom + 1) / 2) / h
             candidates[index].append(.init(key: labels[index], x: x, y: y))
         }
-        guard candidates.allSatisfy({ (1...6).contains($0.count) }) else { return [] }
+        return (matchRow(candidates: candidates, w: w, h: h), candidates)
+    }
+
+    private static func matchRow(candidates: [[MayhemHUDKey]], w: Double, h: Double) -> [MayhemHUDKey] {
+        guard candidates.allSatisfy({ (1...12).contains($0.count) }) else { return [] }
         var answer = [MayhemHUDKey]()
         for q in candidates[0] {
             for r in candidates[3] {

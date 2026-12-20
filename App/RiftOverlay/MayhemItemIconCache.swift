@@ -17,10 +17,15 @@ import MayhemLiveCore
     private let fetchData: Fetch
 
     init(diskDirectory: URL? = nil, fetch: Fetch? = nil) {
-        memory.countLimit = 256
-        memory.totalCostLimit = 24 * 1_024 * 1_024
+        memory.countLimit = 96
+        memory.totalCostLimit = 8 * 1_024 * 1_024
         self.diskDirectory = diskDirectory ?? AegisLocalConfig.current.iconCacheDirectory
         self.fetchData = fetch ?? { try await Self.download($0) }
+    }
+
+    /// Release decoded NSImage memory when returning to idle standby; disk copies stay warm.
+    func trimMemory() {
+        memory.removeAllObjects()
     }
 
     static func validPatch(_ patch: String?) -> String? {
@@ -144,15 +149,17 @@ import MayhemLiveCore
     private nonisolated static let maxBytes = 256 * 1_024
 
     private nonisolated static func isValidIconData(_ data: Data) -> Bool {
-        guard data.count >= 32, data.count <= maxBytes,
-              let source = CGImageSourceCreateWithData(data as CFData, nil),
-              CGImageSourceGetType(source) as String? == "public.png", CGImageSourceGetCount(source) == 1,
-              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = props[kCGImagePropertyPixelWidth] as? Int, (16...512).contains(width),
-              let height = props[kCGImagePropertyPixelHeight] as? Int, (16...512).contains(height),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete else { return false }
-        return image.width >= 16 && image.height >= 16
+        autoreleasepool {
+            guard data.count >= 32, data.count <= maxBytes,
+                  let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  CGImageSourceGetType(source) as String? == "public.png", CGImageSourceGetCount(source) == 1,
+                  let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                  let width = props[kCGImagePropertyPixelWidth] as? Int, (16...512).contains(width),
+                  let height = props[kCGImagePropertyPixelHeight] as? Int, (16...512).contains(height),
+                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+                  CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete else { return false }
+            return image.width >= 16 && image.height >= 16
+        }
     }
 
     /// Warms memory + disk cache in the background with bounded concurrency (max 6).

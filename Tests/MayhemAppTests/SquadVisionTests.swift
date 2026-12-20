@@ -376,6 +376,70 @@ private struct ArenaFrame {
         #expect(MayhemAllyHUDDetector.locate(f, alive: 3) == nil)
     }
 
+    @Test func shieldedOOMWhiteResourceAlliesAndTickedEnemyOverheadBarsConfirm() throws {
+        var art = ArenaFrame(1600, 900)
+        let size = 39, thick = 6, y = 649, pitch = 54
+        let radius = size * 3 / 5, rim = max(2, size / 9)
+        let black = ArenaFrame.rgb(19, 19, 19)
+        let goldBorder = ArenaFrame.rgb(104, 76, 30)
+        let hps = [0.49, 0.92, 0.59, 0.74]
+        for i in 0..<4 {
+            let x = 1392 + i * pitch
+            let cx = x + size / 2, cy = y - radius
+            for dy in -radius...radius {
+                for dx in -radius...radius {
+                    let r2 = dx * dx + dy * dy
+                    guard r2 <= radius * radius else { continue }
+                    let artColor = (dx + dy > 0) ? ArenaFrame.rgb(177, 124, 91) : ArenaFrame.rgb(52, 42, 70)
+                    art.rect(cx + dx, cy + dy, 1, 1, r2 > (radius - rim) * (radius - rim) ? black : artColor)
+                }
+            }
+            let fill = Int((Double(size) * hps[i]).rounded())
+            art.rect(x - 1, y - 1, size + 2, thick * 2 + 3, goldBorder)
+            art.rect(x, y, size, thick * 2 + 1, black)
+            art.rect(x, y, fill, thick, ArenaFrame.rgb(0, 205, 48))
+            if i == 0 {
+                // White shield across missing HP + full blue mana.
+                art.rect(x + fill, y, 12, thick, ArenaFrame.rgb(235, 238, 240))
+                art.rect(x, y + thick + 1, size, 4, ArenaFrame.rgb(0, 157, 246))
+            } else if i == 1 {
+                // Low OOM mana (3px blue, previously rejected in 1-12% dead zone).
+                art.rect(x, y + thick + 1, 3, 4, ArenaFrame.rgb(0, 157, 246))
+            } else if i == 2 {
+                // Purple magic shield + white/grey Rumble heat bar.
+                art.rect(x + fill, y, 10, thick, ArenaFrame.rgb(155, 85, 220))
+                art.rect(x, y + thick + 1, 16, 4, ArenaFrame.rgb(184, 186, 188))
+            } else {
+                // Red fury bar.
+                art.rect(x, y + thick + 1, 20, 4, ArenaFrame.rgb(220, 62, 34))
+            }
+        }
+        // Overhead ticked enemy champion bar with 100-HP top ticks, 1000-HP 2px ticks,
+        // white shield on missing HP, yellow energy strip, and dark level plate.
+        let ex = 640, ey = 213, ew = 78, eh = 7, efill = 52
+        art.rect(ex - 1, ey - 1, ew + 2, eh + 7, ArenaFrame.rgb(32, 28, 31))
+        art.rect(ex, ey, ew, eh, black)
+        art.rect(ex, ey, efill, eh, ArenaFrame.rgb(205, 52, 48))
+        art.rect(ex + efill, ey, 14, eh, ArenaFrame.rgb(232, 234, 236))
+        for tx in stride(from: 6, to: efill - 1, by: 6) {
+            art.rect(ex + tx, ey, 1, 4, black)
+        }
+        art.rect(ex + 28, ey, 2, eh, black)
+        art.rect(ex, ey + eh + 2, ew, 3, ArenaFrame.rgb(228, 196, 48))
+        let side = 15, bx = ex - side - 3, by = ey + eh * 3 / 4 - side / 2
+        art.rect(bx, by, side, side, ArenaFrame.rgb(26, 22, 24))
+        art.rect(bx + 5, by + 3, 2, 9, ArenaFrame.rgb(236, 222, 180))
+        art.rect(bx + 9, by + 3, 2, 9, ArenaFrame.rgb(236, 222, 180))
+
+        let frame = try #require(MayhemVisionFrame(art.image))
+        let allies = try #require(MayhemAllyHUDDetector.locate(frame, alive: 4))
+        #expect(allies.health.count == 4)
+        #expect(zip(allies.health, hps).allSatisfy { abs($0 - $1) <= 0.03 })
+        let enemies = MayhemEnemyBarScanner.measure(frame, alive: 5)
+        #expect(enemies.visibleEnemyBars == 1)
+        #expect(abs((enemies.averageEnemyHP ?? 0) - Double(efill) / Double(ew)) <= 0.03)
+    }
+
     @Test func compactGaugesStillRequireIndependentEvidence() throws {
         for (w, h) in [(1024, 576), (1600, 900)] {
             for kind in 0..<3 {

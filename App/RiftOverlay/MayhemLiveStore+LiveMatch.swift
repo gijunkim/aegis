@@ -61,7 +61,15 @@ extension MayhemLiveStore {
         let completed = matchEnded && journal.loggingMatch
         if picker.activeOfferSnapshot != nil { logSelection(matchEnded ? "match_ended" : "poll_lost", at: Date()) }
         cancelLiveTip(clear: true, matchEnded: matchEnded)
-        if matchEnded { planCache.activePlan = nil; endMatchLog(); matchState.lastGamePID = nil; matchState.lastChampion = "" }
+        if matchEnded {
+            planCache.activePlan = nil
+            planCache.clearIdleCaches()
+            tactics.prefetchedPortraits.removeAll()
+            MayhemItemIconCache.shared.trimMemory()
+            endMatchLog()
+            matchState.lastGamePID = nil
+            matchState.lastChampion = ""
+        }
         clearTactics()
         capture.clearFrame()
         clearOfferSnapshot()

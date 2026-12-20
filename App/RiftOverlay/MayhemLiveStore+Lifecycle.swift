@@ -59,10 +59,12 @@ extension MayhemLiveStore {
             await self?.data.load()
             let loadedStats = await installed
             guard let self, self.started else { return }
-            self.matchStats = loadedStats
+            // Drop stale patch snapshots immediately instead of retaining ~7 MB
+            // of unused rate tables across idle sessions.
+            self.matchStats = loadedStats.flatMap { $0.matches(patch: self.data.catalog.patch) ? $0 : nil }
             self.dataStatus = self.data.status
-            self.prefetchIconsIfNeeded()
             if preview {
+                self.prefetchIconsIfNeeded()
                 self.startPreview()
                 return
             }
@@ -146,9 +148,9 @@ extension MayhemLiveStore {
             await data.load()
             let snapshot = await installed
             guard !Task.isCancelled else { return }
-            matchStats = snapshot
+            matchStats = snapshot.flatMap { $0.matches(patch: data.catalog.patch) ? $0 : nil }
             tierReports.refreshPublisherReport()
-            prefetchIconsIfNeeded()
+            if isLive || isPreview || champSelectSession != nil { prefetchIconsIfNeeded() }
             dataStatus = data.status; matchState.catalogCheck = nil; reanalyze()
             recomputeChampSelectAdvice()
         }

@@ -236,6 +236,21 @@ actor CardScanner {
         squadDetector = .init()
         squadWindow = nil
     }
+
+    /// Release ScreenCaptureKit window handles, Vision indices and frame buffers while idle.
+    func releaseIdleResources() {
+        cachedWindow = nil
+        cachedPID = nil
+        windowUpdatedAt = .distantPast
+        indexedCatalog = []
+        titleIndex = AugmentRecognition.TitleIndex(catalog: [])
+        scoreboardDetector = MayhemScoreboardAugmentDetector()
+        cachedMinimapFrame = nil
+        tabBurst = TabBurst()
+        lastChoiceVisible = false
+        lastChoicePointer = nil
+        invalidateSquadVision()
+    }
     private var minimapProbeAt = Date.distantPast
     private var cachedMinimapFrame: CGRect?
     private let heldDetector = MayhemHeldAugmentDetector()

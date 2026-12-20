@@ -161,7 +161,15 @@ extension MayhemLiveStore {
         guard canLogMatch, let sample = context else { return }
         let state = (heldIDs, heldCoverage, heldDetectionStatus, inferredPicks)
         let diag = journal.loggedHUDKeys ? nil : diagnostics
-        if let loggedHeld = journal.loggedHeld, loggedHeld == state, diag == nil { return }
+        if let loggedHeld = journal.loggedHeld {
+            if loggedHeld == state && diag == nil { return }
+            // Avoid spamming alternating unreadable-HUD messages when no picks changed.
+            if diag == nil && loggedHeld.0 == state.0 && loggedHeld.1 == .unknown && state.1 == .unknown &&
+                loggedHeld.3 == state.3 && source == "hud_panel" &&
+                loggedHeld.2.hasPrefix("Selected augment") && state.2.hasPrefix("Selected augment") {
+                return
+            }
+        }
         journal.loggedHeld = state
         var fields: MayhemSessionLogger.Fields = [
             "gameTime": sample.gameTime, "heldIDs": heldIDs, "heldNames": heldIDs.map(augmentName),

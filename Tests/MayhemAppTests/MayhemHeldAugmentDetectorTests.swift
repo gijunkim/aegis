@@ -241,4 +241,31 @@ extension MayhemHeldAugmentDetectorTests {
             }
         }
     }
+
+    @Test func mixedBrightAndDimGradientKeycapsLocateCompleteRow() throws {
+        let width = 1600, height = 900
+        let canvas = try context(width, height)
+        let labels = keys(aspect: Double(width) / Double(height))
+        let background = try frame(width: width, height: height, keys: labels, glyph: artwork(0))
+        canvas.draw(background, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 10, nil)
+        for (idx, (letter, key)) in zip("QWER", labels).enumerated() {
+            // Simulate E having a dimmer bronze gradient while Q/W/R are bright gold.
+            let gray: CGFloat = idx == 2 ? 0.50 : 0.96
+            let text = NSAttributedString(string: String(letter), attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: gray, alpha: 1)
+            ])
+            let line = CTLineCreateWithAttributedString(text)
+            let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+            let x = (key.x * Double(width)).rounded(), y = (key.y * Double(height)).rounded()
+            canvas.setFillColor(CGColor(gray: 0.03, alpha: 1))
+            canvas.fill(CGRect(x: x - 12, y: y - 11, width: 24, height: 22))
+            canvas.textPosition = CGPoint(x: x - bounds.midX, y: y - bounds.midY)
+            CTLineDraw(line, canvas)
+        }
+        let image = try #require(canvas.makeImage())
+        let found = MayhemHUDKeyLocator.locate(in: image)
+        #expect(found.map(\.key) == ["Q", "W", "E", "R"])
+    }
 }

@@ -63,65 +63,125 @@ struct MayhemVisionFrame {
         resourceGauge(seedX: seedX, y: y, ally: ally) ?? framedGauge(seedX: seedX, y: y, ally: ally)
     }
 
-    /// The compact HUD stacks HP and a thin blue resource strip. The empty
-    /// part of HP is nearly black, so using the first dark column as a cap
-    /// would turn partial health into a full bar. Require a separate end edge.
+    /// The compact HUD stacks HP and a thin resource strip. The empty part of
+    /// HP is nearly black (or white/purple when shielded), so using the first
+    /// non-fill column as a cap would truncate partial or shielded health.
+    /// Enemy overhead bars also carry 1-2 px dark 100/1000-HP tick divisions.
     private func resourceGauge(seedX: Int, y: Int, ally: Bool) -> Bar? {
         guard !ally || y >= height * 55 / 100 else { return nil }
         let minW = height * (ally ? 34 : 81) / 1000
         let maxW = height * (ally ? 52 : 125) / 1000
         let minH = max(3, height * 5 / 1000), maxH = height * 11 / 1000
-        // Measure height inside the fill. Antialiasing often shortens its ends.
+        @inline(__always) func tickLeft(_ x: Int, _ row: Int) -> Bool {
+            guard !ally, x > 1, pixel(x - 1, row).luma < 105 else { return false }
+            return pixel(x - 2, row).redBar || (x > 2 && pixel(x - 2, row).luma < 105 && pixel(x - 3, row).redBar)
+        }
+        @inline(__always) func tickRight(_ x: Int, _ row: Int) -> Bool {
+            guard !ally, x + 1 < width, pixel(x, row).luma < 105 else { return false }
+            return pixel(x + 1, row).redBar || (x + 2 < width && pixel(x + 1, row).luma < 105 && pixel(x + 2, row).redBar)
+        }
+        // Measure height inside the fill (anti-aliasing often shortens the ends;
+        // on enemy bars avoid landing on a 100-HP vertical tick at center).
         var start = seedX, end = seedX + 1
         while start > 0, seedX - start < maxW, pixel(start - 1, y).fill(ally) { start -= 1 }
         while end < width, end - start <= maxW, pixel(end, y).fill(ally) { end += 1 }
         guard (3...maxW).contains(end - start) else { return nil }
         let center = (start + end) / 2
+        let vertX = pixel(center, y).fill(ally) ? center : seedX
         var top = y, bottom = y
-        while top > 0, y - top < maxH, pixel(center, top - 1).fill(ally) { top -= 1 }
-        while bottom < height - 1, bottom - top < maxH, pixel(center, bottom + 1).fill(ally) { bottom += 1 }
+        while top > 0, y - top < maxH, pixel(vertX, top - 1).fill(ally) { top -= 1 }
+        while bottom < height - 1, bottom - top < maxH, pixel(vertX, bottom + 1).fill(ally) { bottom += 1 }
         // A few saturated pixels can bleed into the top border.
         if bottom - top >= minH {
             var covered = 0
             for x in start..<end where pixel(x, top).fill(ally) { covered += 1 }
-            if covered * 2 < end - start { top += 1 }
+            if covered * (ally ? 2 : 3) < end - start { top += 1 }
         }
         let h = bottom - top + 1, mid = (top + bottom) / 2
         guard (minH...maxH).contains(h), top > 1, bottom + h < height else { return nil }
-        var left = center, right = center + 1
-        while left > 0, center - left < maxW, pixel(left - 1, mid).fill(ally) { left -= 1 }
-        while right < width, right - left <= maxW, pixel(right, mid).fill(ally) { right += 1 }
+        // Enemy overhead bars draw 100-HP ticks across the upper half; scan
+        // the lower third where only sparse 1000-HP ticks occur.
+        let scanRow = ally ? mid : max(mid, bottom - max(1, h / 4))
+        let anchorX: Int
+        if pixel(vertX, scanRow).fill(ally) {
+            anchorX = vertX
+        } else if let found = (max(0, vertX - 3)...min(width - 1, vertX + 3)).first(where: { pixel($0, scanRow).fill(ally) }) {
+            anchorX = found
+        } else {
+            return nil
+        }
+        var left = anchorX, right = anchorX + 1, tickCols = 0
+        while left > 0, anchorX - left < maxW {
+            if pixel(left - 1, scanRow).fill(ally) { left -= 1 }
+            else if tickCols < maxW / 4 && tickLeft(left, scanRow) { left -= 1; tickCols += 1 }
+            else { break }
+        }
+        if !ally {
+            let stripEnd = min(height - 1, bottom + h + 1)
+            let slack = max(2, h / 2)
+            let hasResourceHead = ((bottom + 1)...stripEnd).contains { row in
+                (left..<min(width, left + slack + 3)).contains { pixel($0, row).anyResource }
+            }
+            guard hasResourceHead else { return nil }
+        }
+        while right < width, right - left <= maxW {
+            if pixel(right, scanRow).fill(ally) { right += 1 }
+            else if tickCols < maxW / 4 && tickRight(right, scanRow) { right += 1; tickCols += 1 }
+            else { break }
+        }
         let fill = right - left
         guard left > 1, (max(3, minW / 12)...maxW).contains(fill),
-              pixel(left - 1, mid).luma < 92 else { return nil }
-        // A resampled fill can bleed one or two pixels into the dark trough.
-        if ally {
-            if pixel(right, mid).luma < 85 && pixel(right + 1, mid).luma < 46 { right += 1 }
-        } else {
-            while right < left + fill + h / 3, pixel(right, mid).redFringe { right += 1 }
+              pixel(left - 1, scanRow).luma < 92 else { return nil }
+        // A resampled fill can bleed one or two pixels into a dark trough or shield.
+        @inline(__always) func openInterior(_ x: Int, _ row: Int) -> Bool {
+            let p = pixel(x, row)
+            if p.luma < (ally ? 46 : 52) { return true }
+            if p.shieldFill && !p.goldTrim { return true }
+            if ally && p.luma < 105 && p.muted && x + 1 < width {
+                let next = pixel(x + 1, row)
+                return (next.shieldFill && !next.goldTrim) || next.luma < 46
+            }
+            return false
         }
-        while right < width, right - left <= maxW, pixel(right, mid).luma < 46 { right += 1 }
+        if ally {
+            if pixel(right, scanRow).luma < 85 && right + 1 < width && openInterior(right + 1, scanRow) { right += 1 }
+        } else {
+            while right < left + fill + h / 3, pixel(right, scanRow).redFringe { right += 1 }
+        }
+        while right < width, right - left <= maxW, openInterior(right, scanRow) { right += 1 }
         let length = right - left
         guard (minW...maxW).contains(length), right < width - 1,
               length >= h * (ally ? 4 : 8), length <= h * (ally ? 9 : 19),
-              !pixel(right, mid).fill(ally) else { return nil }
+              !pixel(right, scanRow).fill(ally) else { return nil }
         let inset = max(1, h / 4)
-        var solid = 0, bounded = 0
+        var solid = 0, redFilled = 0, bounded = 0
         for x in left..<right {
             if x < left + fill {
-                if pixel(x, mid - inset).fill(ally) && pixel(x, mid + inset).fill(ally) { solid += 1 }
-            } else if pixel(x, mid - inset).luma > 85 || pixel(x, mid + inset).luma > 85 {
-                return nil
+                let upper = pixel(x, mid - inset), lower = pixel(x, mid + inset)
+                if ally {
+                    if upper.greenBar && lower.greenBar { solid += 1 }
+                } else {
+                    let s = pixel(x, scanRow)
+                    if s.redBar { redFilled += 1 }
+                    if (upper.redBar && lower.redBar) || (upper.luma < 105 && (s.redBar || s.luma < 105)) {
+                        solid += 1
+                    }
+                }
+            } else {
+                let upper = pixel(x, mid - inset), lower = pixel(x, mid + inset)
+                let upperOK = upper.luma <= 85 || (upper.shieldFill && !upper.goldTrim)
+                let lowerOK = lower.luma <= 85 || (lower.shieldFill && !lower.goldTrim)
+                if !upperOK || !lowerOK { return nil }
             }
             let below = pixel(x, bottom + 1)
             if pixel(x, top - 1).luma < 112 && (below.luma < 105 || below.blueResource) { bounded += 1 }
         }
-        guard solid * 3 >= fill * 2, bounded * 5 >= length * 4 else { return nil }
+        guard solid * 3 >= fill * 2, (ally || redFilled * 2 >= fill), bounded * 5 >= length * 4 else { return nil }
 
         // A resource fill can be much shorter or longer than HP. Anchor it
         // at the same left edge and check a contiguous run below the HP band.
-        // For circular ally portraits, also detect yellow/red resource bars
-        // (energy/fury) and manaless dark troughs bounded by the metallic frame.
+        // For circular ally portraits, also detect yellow/red/white resource bars
+        // (energy/fury/heat/grit) and low-mana/manaless dark troughs bounded by the metallic frame.
         let slack = max(2, h / 2)
         let trimStart = min(height - 1, bottom + max(1, h - 1))
         let trimEnd = min(height - 1, bottom + h + 3)
@@ -139,30 +199,33 @@ struct MayhemVisionFrame {
                 if bright * 10 >= length * 7 { lowerFrame = true }
             }
         }
-        for row in (bottom + 1)...(bottom + h) {
+        let stripEnd = min(height - 1, bottom + h + (ally ? 0 : 1))
+        for row in (bottom + 1)...stripEnd {
             var x = left
-            while x < left + slack, !(ally ? pixel(x, row).anyResource : pixel(x, row).blueResource) { x += 1 }
+            while x < left + slack, !pixel(x, row).anyResource { x += 1 }
             let first = x
-            while x < right + slack, (ally ? pixel(x, row).anyResource : pixel(x, row).blueResource) { x += 1 }
+            while x < right + slack, pixel(x, row).anyResource { x += 1 }
             guard x - first >= max(3, length / 8), x < right + slack else { continue }
             return .init(x: left, y: top, width: length, thickness: h,
                          fraction: Double(fill) / Double(length), hasResource: true,
                          hasColoredResource: true, hasGoldTrim: goldTrim)
         }
         if ally && lowerFrame {
-            var darkRows = 0
-            for row in (bottom + 1)...(bottom + h) {
-                var dark = 0
+            var cleanRows = 0
+            var sawColored = false
+            for row in (bottom + 1)...min(height - 1, bottom + h) {
+                var valid = 0
                 for x in left..<right {
                     let p = pixel(x, row)
-                    if p.luma < 40 && p.muted { dark += 1 }
+                    if p.anyResource { valid += 1; sawColored = true }
+                    else if (goldTrim && p.whiteResource) || (p.luma < 45 && p.muted) { valid += 1 }
                 }
-                if dark * 20 >= length * 17 { darkRows += 1 }
+                if valid * 20 >= length * 17 { cleanRows += 1 }
             }
-            if darkRows >= max(2, h - 2) {
+            if cleanRows >= max(2, h - 2) {
                 return .init(x: left, y: top, width: length, thickness: h,
                              fraction: Double(fill) / Double(length), hasResource: true,
-                             hasColoredResource: false, hasGoldTrim: goldTrim)
+                             hasColoredResource: sawColored, hasGoldTrim: goldTrim)
             }
         }
         return nil
@@ -238,6 +301,8 @@ extension UInt32 {
     @inline(__always) fileprivate var yellowResource: Bool { r >= 155 && g >= 120 && r - b >= 65 && g - b >= 45 }
     @inline(__always) fileprivate var furyResource: Bool { r >= 145 && r - b >= 55 && r - g >= 18 }
     @inline(__always) fileprivate var anyResource: Bool { blueResource || yellowResource || furyResource }
+    @inline(__always) fileprivate var whiteResource: Bool { luma >= 105 && muted }
+    @inline(__always) fileprivate var shieldFill: Bool { (luma >= 105 && muted) || (b >= 120 && r >= 95 && b - g >= 18 && r - g >= 10) }
     @inline(__always) fileprivate var goldTrim: Bool { r >= 75 && r - b >= 38 && g - b >= 22 && r >= g }
     @inline(__always) var rail: Bool { r < 38 && g < 42 && b < 48 }
     @inline(__always) var trough: Bool { r < 84 && g < 86 && b < 93 && abs(r - g) <= 25 && abs(g - b) <= 28 }

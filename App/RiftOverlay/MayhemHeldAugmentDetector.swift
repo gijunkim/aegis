@@ -116,11 +116,14 @@ actor MayhemHeldAugmentDetector {
                                 throw URLError(.resourceUnavailable)
                             }
                             guard !Task.isCancelled, let http = response as? HTTPURLResponse, http.statusCode == 200,
-                                  http.url == entry.key, data.count <= 256 * 1_024,
-                                  let source = CGImageSourceCreateWithData(data as CFData, nil),
-                                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-                                  (16...256).contains(image.width), (16...256).contains(image.height),
-                                  let values = glyph(image: image, useAlpha: true) else { return nil }
+                                  http.url == entry.key, data.count <= 256 * 1_024 else { return nil }
+                            let values: [Float]? = autoreleasepool {
+                                guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+                                      let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+                                      (16...256).contains(image.width), (16...256).contains(image.height) else { return nil }
+                                return glyph(image: image, useAlpha: true)
+                            }
+                            guard let values else { return nil }
                             let ids = entry.value.flatMap { [$0.id] + $0.sharedIconIDs }
                             return Template(ids: ids, values: values)
                         } catch {

@@ -25,6 +25,13 @@ extension MayhemLiveStore {
 
         func clearRoutes() { routes = nil }
 
+        func clearIdleCaches() {
+            routes = nil
+            cachedCompProfile = nil
+            cachedPlannerSynergies = nil
+            prefetchedIconPatch = nil
+        }
+
         var activePlan: ActivePlan?
         var cachedAIPurchaseCount = 0
         var cachedFutureItems: [Int] = []
@@ -44,7 +51,8 @@ extension MayhemLiveStore {
     }
 
     func prefetchIconsIfNeeded() {
-        guard let patch = data.catalog.patch, patch != planCache.prefetchedIconPatch else { return }
+        guard isLive || isPreview || champSelectSession != nil,
+              let patch = data.catalog.patch, patch != planCache.prefetchedIconPatch else { return }
         planCache.prefetchedIconPatch = patch
         MayhemItemIconCache.shared.prefetch(itemIDs: itemGuide.allReferencedItemIDs, patch: patch)
     }
