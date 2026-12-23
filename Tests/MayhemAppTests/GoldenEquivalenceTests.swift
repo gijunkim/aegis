@@ -5,7 +5,7 @@ import Testing
 @testable import MayhemDomainCore
 
 /// Offline comparison of complete decisions, including ordering, labels, scores and explanations.
-/// Aegis v2.8.4 build 41 routes non-tank AP fighters/assassins to AP carry defenses (Zhonya's/Banshee's).
+/// Aegis v2.8.5 build 42 fixes AP-primary Stat Anvil weighting and excludes Frozen Heart from manaless/non-tank carry counters.
 /// Set AEGIS_GOLDEN_OUTPUT to a fresh JSON path to
 /// compare individual decision hashes when intentionally revisiting a rule.
 /// No live catalog, account, network, player record or wall clock is an input.
@@ -208,6 +208,6 @@ struct GoldenEquivalenceTests {
             try output.write(to: URL(fileURLWithPath: String(cString: path)), options: .withoutOverwriting)
         }
         #expect(rows.count == 14_399)
-        #expect(hash == "71826a116565b53ea8bd88a411ef31132f7b1974fccc7dfd592494e91b66c75c")
+        #expect(hash == "cbbd715feed1da728e56b09dd39a6fcc6cc7f0307286dc4b70111d2f7beaec54")
     }
 }

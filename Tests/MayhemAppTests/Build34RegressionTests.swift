@@ -254,6 +254,49 @@ import Testing
         ornn.momentum = nil
         #expect(try update(store, ornn) == 3110)
     }
+
+    @Test func manalessRengarAvoidsFrozenHeartAndKeepsClothArmorOverTransientMaw() throws {
+        let store = try makeStore()
+        var rengar = MayhemContext(
+            championKey: "rengar", championName: "Rengar", gold: 860, level: 8, gameTime: 229,
+            allies: ["senna", "jax", "yunara", "twistedfate"].map { .init(championKey: $0, name: $0, level: 8) },
+            enemies: [
+                .init(championKey: "smolder", name: "Smolder", level: 8, items: [3057, 3070, 3008, 1018, 1036], kills: 3),
+                .init(championKey: "ivern", name: "Ivern", level: 8, items: [3070, 4642, 3067], kills: 2),
+                .init(championKey: "syndra", name: "Syndra", level: 8, items: [6655, 1001], kills: 1),
+                .init(championKey: "rumble", name: "Rumble", level: 8, items: [3147, 2508], kills: 4),
+                .init(championKey: "lux", name: "Lux", level: 8, items: [2508, 3070, 3147], kills: 4)
+            ],
+            ownedItemIDs: [3084],
+            heldAugmentIDs: [1041], heldSelectionConfirmed: true,
+            momentum: .init(hotEnemyChampionKey: "smolder", hotEnemyRecentKills: 3)
+        )
+        // Manaless non-tank Rengar must never be pushed into 400-Mana Frozen Heart.
+        let physicalCounter = try update(store, rengar)
+        #expect(physicalCounter == 6333)
+        #expect(store.analysis?.itemRoutes.first?.itemIDs.contains(3110) == false)
+
+        // Buying Cloth Armor (300g) for Death's Dance must hold steady even when a
+        // transient AP streak (Hot Rumble) triggers Maw with 0g owned credit.
+        rengar.gameTime = 240
+        rengar.ownedItemIDs = [3084, 1001, 1029]
+        #expect(try update(store, rengar) == 6333)
+        rengar.gameTime = 256
+        rengar.momentum = .init(hotEnemyChampionKey: "rumble", hotEnemyRecentKills: 3)
+        #expect(try update(store, rengar) == 6333)
+
+        // Conversely, buying Null-Magic Mantle + Glowing Mote (650g for Maw) while
+        // Hot Rumble is active must switch to Maw rather than falling back to Hubris.
+        store.resetSelections()
+        rengar.gameTime = 229
+        rengar.ownedItemIDs = [3084, 1001]
+        rengar.momentum = .init(hotEnemyChampionKey: "smolder", hotEnemyRecentKills: 3)
+        #expect(try update(store, rengar) == 6333)
+        rengar.gameTime = 243
+        rengar.ownedItemIDs = [3084, 1001, 1033, 2022]
+        rengar.momentum = .init(hotEnemyChampionKey: "rumble", hotEnemyRecentKills: 3)
+        #expect(try update(store, rengar) == 3156)
+    }
 }
 
 extension Build34RegressionTests {

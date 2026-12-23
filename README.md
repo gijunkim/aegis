@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-0C0C12?style=flat-square&amp;logo=apple&amp;logoColor=F6F4F1" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Swift-5.9%2B-0C0C12?style=flat-square&amp;logo=swift&amp;logoColor=D9AD74" alt="Swift 5.9+">
-  <img src="https://img.shields.io/badge/release-v2.8.4-D9AD74?style=flat-square&amp;labelColor=0C0C12" alt="Version 2.8.4">
+  <img src="https://img.shields.io/badge/release-v2.8.5-D9AD74?style=flat-square&amp;labelColor=0C0C12" alt="Version 2.8.5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0C0C12?style=flat-square" alt="MIT License"></a>
 </p>
 

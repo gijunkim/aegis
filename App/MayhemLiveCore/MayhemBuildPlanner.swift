@@ -264,7 +264,13 @@ public enum MayhemBuildPlanner {
                 let transient = building && threat.hotEnemy != nil && threat.hotEnemy != threat.killLeader &&
                     possible.contains { $0.item.id == activeCore }
                 func urgentCounter(_ item: Candidate) -> Bool {
-                    !transient && uncovered && (slot.finishedNonBootBuilt > 0 || profile.tank) && carryCounters[item.item.id] != nil
+                    guard uncovered, slot.finishedNonBootBuilt > 0 || profile.tank,
+                          carryCounters[item.item.id] != nil else { return false }
+                    if transient, let activeCore,
+                       componentCredit[activeCore, default: 0] >= componentCredit[item.item.id, default: 0] {
+                        return false
+                    }
+                    return true
                 }
                 // Reserve the first slot only after legality and role checks.
                 // Resolve shared components by investment first, then guide and

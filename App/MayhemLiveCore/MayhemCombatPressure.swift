@@ -135,8 +135,19 @@ extension MayhemBuildPlanner {
                     return [MayhemItemID.zhonyasHourglass: 44]
                 }
                 guard frontline else { return [:] }
-                if carryChannel == .critical { return [MayhemItemID.randuinsOmen: 54, MayhemItemID.frozenHeart: 38] }
-                if carryChannel == .attacks { return [MayhemItemID.frozenHeart: 54, MayhemItemID.randuinsOmen: 34] }
+                if carryChannel == .critical {
+                    return profile.tank && profile.usesMana
+                        ? [MayhemItemID.randuinsOmen: 54, MayhemItemID.frozenHeart: 38]
+                        : [MayhemItemID.randuinsOmen: 54]
+                }
+                if carryChannel == .attacks {
+                    if profile.tank {
+                        return profile.usesMana
+                            ? [MayhemItemID.frozenHeart: 54, MayhemItemID.randuinsOmen: 34]
+                            : [MayhemItemID.randuinsOmen: 54]
+                    }
+                    return [MayhemItemID.deathsDance: 44, MayhemItemID.randuinsOmen: 38]
+                }
                 return profile.tank ? [MayhemItemID.randuinsOmen: 40] : [MayhemItemID.deathsDance: 40]
             }
         }

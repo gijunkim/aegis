@@ -223,7 +223,7 @@ extension MayhemStatAnvil {
                 let affinity = usesAP ? profile.ap : profile.ad
                 var weight = 12 + 60 * affinity
                 if usesAP && (profile.isEnchanter || held.contains(.marksmage)) { weight = max(weight, 62) }
-                if !usesAP && profile.attacks { weight = max(weight, 54) }
+                if !usesAP && profile.attacks && !profile.favorsAP { weight = max(weight, 54) }
                 if usesAP && MayhemItemTaxonomy.apAmplifier.intersects(items) { weight *= 1.20 }
                 if held.contains(.goliath) || (!usesAP && bigShot) { weight *= 1.10 }
                 let reference = sourceAP ? 30.0 : 18.0
@@ -244,6 +244,9 @@ extension MayhemStatAnvil {
                 }
                 if bigShot { return scaled(24, 8 + crit * 78, "Big Shot → crit damage") }
                 guard profile.attacks else { return scaled(24, 11, "Few basic attacks") }
+                let primaryAttacks = !profile.favorsAP || profile.onHitDelivery ||
+                    items.contains(MayhemItemID.nashorsTooth) || items.contains(MayhemItemID.guinsoosRageblade)
+                if !primaryAttacks { return scaled(24, 34, "Secondary attack speed") }
                 if stackers { return scaled(24, 85, "More hits vs tanks") }
                 return scaled(24, profile.onHitDelivery || items.contains(MayhemItemID.bladeOfTheRuinedKing) ? 79 : 67, "Faster attacks")
             case .armor, .magicResist:
@@ -268,15 +271,17 @@ extension MayhemStatAnvil {
                 guard crit < 1 else { return (0, "Over-caps crit — skip") }
                 let offered = magnitude ?? 25 * prior
                 let usable = min(offered, (1 - crit) * 100)
-                let weight = spellsCrit || bigShot ? 88.0 : (profile.attacks ? 64.0 : 12.0)
+                let adAttacks = profile.attacks && !profile.favorsAP
+                let weight = spellsCrit || bigShot ? 88.0 : (adAttacks ? 64.0 : 12.0)
                 let reason = usable + 0.001 < offered ? "Partial crit overcap" :
                     (spellsCrit ? MayhemAugmentEffect.jeweledGauntlet.rawValue : (bigShot ? "Fuel Big Shot" : "Raise crit chance"))
                 return (weight * usable / 25, reason)
             case .critDamage:
-                return scaled(25, 6 + crit * (spellsCrit || profile.attacks ? 80 : 28),
+                return scaled(25, 6 + crit * (spellsCrit || (profile.attacks && !profile.favorsAP) ? 80 : 28),
                               crit < 0.25 ? "Needs more crit" : (spellsCrit ? "Amplify spell crits" : "Amplify crits"))
             case .lethality, .armorPen:
-                let physical = profile.physicalDamage || profile.favorsAD || profile.marksmanClass
+                let physical = (!profile.favorsAP && (profile.physicalDamage || profile.favorsAD || profile.marksmanClass)) ||
+                    (profile.marksmage && profile.attacks)
                 return scaled(12, physical ? (profile.assassinClass ? 79 : 60) : 10,
                               physical ? "Burst softer targets" : "Low physical output")
             case .magicPen:

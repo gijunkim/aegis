@@ -103,7 +103,9 @@ extension MayhemStatAnvil.Model {
             }
             let delta = speed / 100 * speedRatio * (1 - converted)
             let attacks = min(room, delta) / current
-            let weight = profile.attacks || marksmageRatio != nil ? 1.0 : 0.16
+            let primaryAttacks = profile.attacks && (!profile.favorsAP || profile.onHitDelivery ||
+                items.contains(MayhemItemID.nashorsTooth) || items.contains(MayhemItemID.guinsoosRageblade))
+            let weight = primaryAttacks || marksmageRatio != nil ? 1.0 : (profile.attacks ? 0.35 : 0.16)
             if converted > 0 {
                 guard let extraCrit = critDamageGain(stats, addedDamage: speed * converted * 0.0067) else { return nil }
                 return Impact((1 + attacks) * (1 + extraCrit) - 1, .damage, "Big Shot → crit damage", weight: weight)
@@ -114,7 +116,7 @@ extension MayhemStatAnvil.Model {
             if chance && measuredCrit == 1 { return Impact(0, .critCap, "Over-caps crit — skip") }
             let delta = amount(25) / 100
             guard let gain = critDamageGain(stats, addedChance: chance ? delta : 0, addedDamage: chance ? 0 : delta) else { return nil }
-            let relevant = profile.attacks || held.contains(.jeweledGauntlet) || held.contains(.bigShot)
+            let relevant = (profile.attacks && !profile.favorsAP) || held.contains(.jeweledGauntlet) || held.contains(.bigShot)
             let reason = chance ? (crit + delta > 1 ? "Partial crit overcap" : "Raise crit chance")
                                 : (crit == 0 ? "Needs more crit" : "Amplify crits")
             return Impact(gain, .damage, reason, weight: relevant ? 1 : 0.16)
@@ -143,7 +145,8 @@ extension MayhemStatAnvil.Model {
             guard let gain = MayhemStatAnvil.penetrationGain(targets: targets, currentFraction: fraction, currentFlat: flat,
                 addedFraction: percent ? amount(17.5) / 100 : 0, addedFlat: percent ? 0 : amount(12)) else { return nil }
             let relevant = magic ? (profile.magicDamage || profile.favorsAP)
-                                 : (profile.physicalDamage || profile.favorsAD || profile.marksmanClass)
+                                 : ((!profile.favorsAP && (profile.physicalDamage || profile.favorsAD || profile.marksmanClass)) ||
+                                    (profile.marksmage && profile.attacks))
             return Impact(gain, magic ? .mr : .armor, magic ? "Pierce magic resist" : "Pierce armor",
                           weight: relevant ? 1 : 0.15)
         default: return nil
@@ -167,20 +170,28 @@ extension MayhemStatAnvil.Model {
         return combined(ar, magic) / combined(ar + armor, magic + mr) - 1
     }
 
-    /// Non-critting on-attack damage dilutes both AD and crit gains by the
-    /// same factor. Keep this separate from Dual Wield's repeated on-hit.
+    /// Non-critting on-attack or spell-AP damage dilutes both AD and crit gains
+    /// by the same factor. Keep this separate from Dual Wield's repeated on-hit.
     private func crittableShare(_ stats: MayhemLivePlayerStats, multiplier: Double) -> Double {
-        guard let ratio = marksmageRatio, profile.attacks,
-              let ad = stats.attackDamage, ad.isFinite, ad > 0,
+        guard let ad = stats.attackDamage, ad.isFinite, ad > 0,
               let ap = stats.abilityPower, ap.isFinite, ap > 0 else { return 1 }
-        return ad * multiplier / (ad * multiplier + ap * ratio)
+        if let ratio = marksmageRatio, profile.attacks {
+            return ad * multiplier / (ad * multiplier + ap * ratio)
+        }
+        // On AP-primary builds (e.g. AP Twisted Fate, Kayle, Azir, Gwen, mages),
+        // physical auto-attacks are only a small channel beside AP scaling.
+        if profile.favorsAP && !profile.hasApToAdConversion {
+            return ad * multiplier / (ad * multiplier + (100 + ap) * 0.6)
+        }
+        return 1
     }
 
     private func critDamageGain(_ stats: MayhemLivePlayerStats, addedChance: Double = 0, addedDamage: Double = 0) -> Double? {
         guard let chance = measuredCrit, let multiplier = stats.critDamage, multiplier.isFinite, multiplier >= 1 else { return nil }
         let before = 1 + chance * (multiplier - 1)
         let after = 1 + min(1, chance + addedChance) * (multiplier + addedDamage - 1)
-        return (after / before - 1) * crittableShare(stats, multiplier: before)
+        let share = held.contains(.jeweledGauntlet) && profile.favorsAP ? 1 : crittableShare(stats, multiplier: before)
+        return (after / before - 1) * share
     }
 
     func haste(_ stats: MayhemLivePlayerStats, gain: Double, converted: Bool = false) -> Impact? {
@@ -235,8 +246,15 @@ extension MayhemStatAnvil.Model {
         guard let current = stats.attackDamage, current.isFinite, current > 0 else { return nil }
         let gain = delta.bonusAD * amplifier * bigShotMultiplier
         let multiplier = 1 + crit * max(0, (stats.critDamage ?? 1) - 1)
-        let weight = max(profile.ad, profile.attacks ? 0.85 : profile.physicalDamage ? 0.45 : 0.10)
-        return Impact(gain / current * crittableShare(stats, multiplier: multiplier), .damage,
-                      ap ? "Converts via escAPADe" : "Attack damage", weight: weight)
+        let weight: Double
+        let reason: String
+        if profile.favorsAP && !profile.hasApToAdConversion {
+            weight = min(0.20, max(0.10, profile.ad))
+            reason = "Low AD scaling"
+        } else {
+            weight = max(profile.ad, profile.attacks ? 0.85 : profile.physicalDamage ? 0.45 : 0.10)
+            reason = ap ? "Converts via escAPADe" : "Attack damage"
+        }
+        return Impact(gain / current * crittableShare(stats, multiplier: multiplier), .damage, reason, weight: weight)
     }
 }

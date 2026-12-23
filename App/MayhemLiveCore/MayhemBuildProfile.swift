@@ -22,6 +22,7 @@ extension MayhemBuildPlanner {
         }
         var assassinClass = false
         var mageClass = false
+        var usesMana = true
         var pivotedFromTankGuide = false
         var squishyCarry: Bool { (assassinClass || mageClass || marksmanClass) && !tank }
         var spellRotation = false
@@ -142,6 +143,8 @@ extension MayhemBuildPlanner {
         value.fighterClass = classes.contains(.fighter)
         value.assassinClass = classes.contains(.assassin)
         value.mageClass = classes.contains(.mage)
+        let resource = champion?.resourceType?.lowercased()
+        value.usesMana = resource == nil || resource == "" || resource == "mana"
         if context.heldSelectionConfirmed && !value.hasApToAdConversion &&
             context.heldAugmentIDs.contains(where: { catalog.augments[$0]?.attackAPRatio != nil }) {
             value.marksmage = true

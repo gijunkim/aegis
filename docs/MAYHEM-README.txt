@@ -1,4 +1,4 @@
-AEGIS 2.8.4 (41) · MAC ARAM MAYHEM COMPANION
+AEGIS 2.8.5 (42) · MAC ARAM MAYHEM COMPANION
 
 The local engine ranks cards, suggests purchases and tracks return windows. Astra is optional. Initial game data and guide updates require an internet connection.
 

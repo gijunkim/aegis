@@ -276,4 +276,60 @@ extension MayhemStatAnvilMarginalTests {
         #expect(actual.score == Int((estimated * 600).rounded()))
         #expect(actual.impactLabel == String(format: "+%.1f%% EHP", locale: Locale(identifier: "en_US_POSIX"), estimated * 100))
     }
+
+    @Test func apMarksmanFavorsAPOverADMightCritAndLethality() throws {
+        var data = catalog
+        var tf = MayhemChampion(key: "twistedfate", name: "Twisted Fate", tags: [.mage, .marksman])
+        tf.attackSpeedRatio = 0.651
+        tf.baseAttackSpeed = 0.651
+        data.champions["twistedfate"] = tf
+        data.items[6655] = .init(id: 6655, name: "Luden's Echo", stats: ["FlatMagicDamageMod": 100])
+        data.items[3100] = .init(id: 3100, name: "Lich Bane", stats: ["FlatMagicDamageMod": 100])
+        data.items[3157] = .init(id: 3157, name: "Zhonya's Hourglass", stats: ["FlatMagicDamageMod": 105])
+        data.items[3102] = .init(id: 3102, name: "Banshee's Veil", stats: ["FlatMagicDamageMod": 105])
+        data.items[3094] = .init(id: 3094, name: "Rapid Firecannon", stats: ["PercentAttackSpeedMod": 0.35, "FlatCritChanceMod": 0.25])
+        data.items[3115] = .init(id: 3115, name: "Nashor's Tooth", tags: [.onHit], stats: ["FlatMagicDamageMod": 80, "PercentAttackSpeedMod": 0.50])
+
+        var c = MayhemContext(
+            championKey: "twistedfate", championName: "Twisted Fate",
+            enemies: [.init(championKey: "ahri", name: "Ahri")],
+            ownedItemIDs: [6655, 3100, 3157, 3102, 3094],
+            liveStats: .init(abilityPower: 650, attackDamage: 105, attackSpeed: 1.35,
+                             critChance: 0.25, critDamage: 1.75, physicalLethality: 0)
+        )
+        let ap = roll(.abilityPower, 30)
+        let might = MayhemShard(kind: .might, rolls: [.attackDamage: 11, .abilityPower: 18])
+        let ad = roll(.attackDamage, 18)
+        let trio = Solver.rank([ad, might, ap], context: c, catalog: data)
+        #expect(trio[2].best && trio[2].score > trio[1].score && trio[1].score > trio[0].score)
+        #expect(trio[0].reason == "Low AD scaling")
+
+        // Even at 900 AP, a high AD roll must not beat a standard AP shard.
+        c.liveStats?.abilityPower = 900
+        let late = Solver.rank([roll(.attackDamage, 36), roll(.abilityPower, 25)], context: c, catalog: data)
+        #expect(late[1].score > late[0].score)
+
+        // Crit and Lethality must also stay behind AP on AP-primary TF unless Jeweled Gauntlet is held.
+        let offStats = Solver.rank([roll(.crit, 25), roll(.lethality, 12), ap], context: c, catalog: data)
+        #expect(offStats[2].best && offStats[2].score > offStats[0].score && offStats[2].score > offStats[1].score)
+
+        c.heldAugmentIDs = [1048]
+        c.heldSelectionConfirmed = true
+        data.augments[1048] = .init(id: 1048, name: "Jeweled Gauntlet")
+        let jeweled = Solver.rank([roll(.crit, 25), ap], context: c, catalog: data)
+        #expect(jeweled[0].score > offStats[0].score)
+
+        // Fallback (no liveStats) must also rank AP > Might > AD and keep Crit/Lethality low.
+        c.heldAugmentIDs = []
+        c.liveStats = nil
+        let fallback = Solver.rank([ad, might, ap], context: c, catalog: data)
+        #expect(fallback[2].best && fallback[2].score > fallback[1].score && fallback[1].score > fallback[0].score)
+
+        // AP on-hit builds with Nashor's Tooth still preserve full Attack Speed weighting.
+        c.liveStats = .init(abilityPower: 400, attackDamage: 105, attackSpeed: 1.5, critChance: 0, critDamage: 1.75)
+        let burstAS = Solver.rank([roll(.attackSpeed, 24)], context: c, catalog: data)[0].score
+        c.ownedItemIDs = [3115, 3157]
+        let onHitAS = Solver.rank([roll(.attackSpeed, 24)], context: c, catalog: data)[0].score
+        #expect(onHitAS > burstAS * 2)
+    }
 }
