@@ -59,12 +59,15 @@ public struct LiveSummonerSpells: Decodable, Sendable {
             let keys = ["summonerflash": "Flash", "summonersnowball": "Mark", "summonerhaste": "Ghost",
                         "summonerheal": "Heal", "summonerbarrier": "Barrier", "summonerexhaust": "Exhaust",
                         "summonerdot": "Ignite", "summonerboost": "Cleanse", "summonermana": "Clarity",
-                        "summonersnowballfollowup": "Mark"]
-            if let raw = rawDisplayName?.lowercased(), raw.hasPrefix("generatedtip_summonerspell_"), raw.hasSuffix("_displayname") {
-                let key = String(raw.dropFirst("generatedtip_summonerspell_".count).dropLast("_displayname".count))
-                if let name = keys[key] { return name }
+                        "summonersnowballfollowup": "Mark", "snowballfollowup": "Mark"]
+            if let raw = rawDisplayName?.lowercased() {
+                if raw.hasPrefix("generatedtip_summonerspell_"), raw.hasSuffix("_displayname") {
+                    let key = String(raw.dropFirst("generatedtip_summonerspell_".count).dropLast("_displayname".count))
+                    if let name = keys[key] { return name }
+                }
+                if raw.contains("snowball") || raw.contains("porothrow") || raw.contains("pororecall") { return "Mark" }
             }
-            if displayName?.lowercased() == "dash" { return "Mark" }
+            if let display = displayName?.lowercased(), display == "dash" || display.contains("snowball") { return "Mark" }
             return MayhemLoadout.summonerSpells.first { $0.caseInsensitiveCompare(displayName ?? "") == .orderedSame }
         }
     }

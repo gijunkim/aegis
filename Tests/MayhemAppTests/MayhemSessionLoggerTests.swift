@@ -11,7 +11,7 @@ struct MayhemSessionLoggerTests {
             .deletingLastPathComponent().deletingLastPathComponent()
         let script = try String(contentsOf: root.appendingPathComponent("script/package_aegis.sh"), encoding: .utf8)
         let help = try String(contentsOf: root.appendingPathComponent("docs/MAYHEM-README.txt"), encoding: .utf8)
-        #expect(AegisRelease.version == "2.8.5" && AegisRelease.build == 42)
+        #expect(AegisRelease.version == "2.8.6" && AegisRelease.build == 43)
         #expect(help.hasPrefix("AEGIS \(AegisRelease.version) (\(AegisRelease.build))"))
         #expect(script.contains("<key>CFBundleShortVersionString</key><string>\(AegisRelease.version)</string>"))
         #expect(script.contains("<key>CFBundleVersion</key><string>\(AegisRelease.build)</string>"))

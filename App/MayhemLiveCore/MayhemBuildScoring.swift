@@ -36,6 +36,7 @@ extension MayhemBuildPlanner {
         var alliedItems: Set<Int> = []
         var projectedItems: [Int: MayhemProjectedStats] = [:]
         var firstLegendary: [Int] = []
+        var multiHydra = false
         var curatedHeldItems: [Int: [(augmentID: Int, augmentName: String, rank: Int)]] = [:]
         var chooseOneGroups: [(augmentID: Int, itemIDs: Set<Int>)] = []
         var redundantAlternatives: Set<Int> = []
@@ -72,6 +73,7 @@ extension MayhemBuildPlanner {
                                   chooseOneAugmentIDs: Set<Int> = []) -> Synergies {
         var result = Synergies()
         result.ownedIDs = Set(context.ownedItemIDs)
+        result.multiHydra = MayhemCoachEngine.allowsMultiHydra(context: context, catalog: catalog)
         if context.heldSelectionConfirmed {
             result.held = context.heldAugmentIDs.compactMap { catalog.augments[$0] }.filter {
                 !$0.effect.isEmpty && $0.evidence != .unknown && $0.statConversion == nil &&
@@ -327,7 +329,10 @@ extension MayhemBuildPlanner {
         // Each bonus names the held effect and remains conditional on its text.
         for trigger in synergy.triggers {
             let augment = trigger.card
-            if let links = augment.linkedItemIDs, links.contains(item.id), synergy.ownedIDs.isDisjoint(with: links) {
+            let questPending = synergy.multiHydra && augment.id == MayhemAugmentID.ultraHydra &&
+                MayhemItemTaxonomy.ultraHydraQuest.contains(item.id) && !synergy.ownedIDs.contains(item.id)
+            if let links = augment.linkedItemIDs, links.contains(item.id),
+               synergy.ownedIDs.isDisjoint(with: links) || questPending {
                 offense += 14
                 hudReason = "Enables your \(augment.name)."
                 reasons.append("\(item.name) enables the item-specific effect of your held \(augment.name).")
@@ -352,8 +357,11 @@ extension MayhemBuildPlanner {
         if synergy.redundantAlternatives.contains(item.id) { offense -= 14 }
         var curatedBonus = 0.0
         if let curatedMatches = synergy.curatedHeldItems[item.id], !curatedMatches.isEmpty {
+            let hydraQuest = synergy.multiHydra && MayhemItemTaxonomy.ultraHydraQuest.contains(item.id)
             let fitsRole: Bool
-            if profile.squishyCarry && pureDefense {
+            if hydraQuest {
+                fitsRole = true
+            } else if profile.squishyCarry && pureDefense {
                 fitsRole = item.empiricalPickRate(in: empiricalItemPickRates) >= 10
             } else if profile.conversion != nil || profile.isEnchanter {
                 fitsRole = true
@@ -380,13 +388,13 @@ extension MayhemBuildPlanner {
                 }
                 return true
             }
-            if fitsRole && profile.acceptsSynergy(item), let best = matches.min(by: { $0.rank < $1.rank }) {
+            if fitsRole && (hydraQuest || profile.acceptsSynergy(item)), let best = matches.min(by: { $0.rank < $1.rank }) {
                 // Both Immolate finishes enable the same upgrade. Leave the
                 // choice of resistance to matchup and component evidence.
                 let immolate = MayhemItemTaxonomy.immolate.contains(item.id) && synergy.held.contains {
                     $0.id == best.augmentID && Set($0.linkedItemIDs ?? []) == MayhemItemTaxonomy.immolate.ids && !$0.effect.localizedCaseInsensitiveContains("quest")
                 }
-                curatedBonus = immolate || best.rank == 0 ? 26.0 : (best.rank < 3 ? 19.0 : 12.0)
+                curatedBonus = hydraQuest || immolate || best.rank == 0 ? 26.0 : (best.rank < 3 ? 19.0 : 12.0)
                 offense += curatedBonus
                 hudReason = hudReason ?? "Synergizes with your \(best.augmentName)."
                 reasons.append("\(item.name) is a curated synergy item for your held \(best.augmentName).")

@@ -14,10 +14,11 @@ public enum MayhemBuildPlanner {
         let policy = MayhemPurchasePolicy(context: context, catalog: catalog, armorTargets: team.armorTargets,
                                           evidence: build)
         let items = policy.excluded.isEmpty ? items : items.filter { !policy.excluded.contains($0.id) }
+        let multiHydra = MayhemCoachEngine.allowsMultiHydra(context: context, catalog: catalog)
         // Even with six occupied slots a recipe may consume an owned
         // component. Skip scoring only when no legal first purchase exists.
         if context.ownedItemIDs.count >= 6,
-           !items.contains(where: { MayhemCoachEngine.inventoryAfterPurchase($0, inventory: context.ownedItemIDs, catalog: catalog) != nil }) {
+           !items.contains(where: { MayhemCoachEngine.inventoryAfterPurchase($0, inventory: context.ownedItemIDs, catalog: catalog, allowMultiHydra: multiHydra) != nil }) {
             return []
         }
         let allowed = Set(items.map(\.id))
@@ -177,6 +178,7 @@ public enum MayhemBuildPlanner {
                 if lastArmguard, item.id == MayhemItemID.zhonyasHourglass, item.componentIDs.contains(MayhemItemID.seekersArmguard),
                    componentCredit[item.id, default: 0] >= 1_200 { return true }
                 if carryCounters[item.id] != nil { return profile.acceptsSynergy(item) }
+                if multiHydra && MayhemItemTaxonomy.ultraHydraQuest.contains(item.id) { return true }
                 if synergy.held.contains(where: { $0.linkedItemIDs?.contains(item.id) == true }) { return true }
                 if item.id == MayhemItemID.zhonyasHourglass, !profile.favorsAP, profile.conversion == nil,
                    !guide.contains(item.id), item.empiricalPickRate(in: empiricalItemPickRates) < 1 { return false }
@@ -244,7 +246,7 @@ public enum MayhemBuildPlanner {
                     guard stackingPriority[id, default: 0] >= 0,
                           policy.permits(id, inventory: inventory, completedCores: slot.finishedNonBootBuilt),
                           !path.contains(where: { $0.item.id == id }),
-                          let result = MayhemCoachEngine.inventoryAfterPurchase(item.item, inventory: inventory, catalog: catalog)
+                          let result = MayhemCoachEngine.inventoryAfterPurchase(item.item, inventory: inventory, catalog: catalog, allowMultiHydra: multiHydra)
                     else { return false }
                     afterPurchase[id] = result
                     return true
@@ -324,6 +326,7 @@ public enum MayhemBuildPlanner {
                 // Reserve up to three non-boot slots, skipping any illegal step.
                 // The remaining slots use live scores without a guide bonus.
                 if !opening.isEmpty, slot.finishedNonBootBuilt < 3, committed.isEmpty, !questRush,
+                   !(multiHydra && possible.contains { MayhemItemTaxonomy.ultraHydraQuest.contains($0.item.id) }),
                    let ordinary = opening.first(where: { id in possible.contains { $0.item.id == id } }) {
                     // Two actual crit purchases can already establish the
                     // opening even if the second one came from another guide.

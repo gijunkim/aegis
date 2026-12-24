@@ -96,6 +96,9 @@ public struct MayhemPurchasePolicy {
                 if MayhemBuildPlanner.protectsNextPurchase(id, context: context, catalog: catalog) { excluded.remove(id) }
             }
         }
+        if MayhemCoachEngine.allowsMultiHydra(context: context, catalog: catalog) {
+            excluded.subtract(MayhemItemTaxonomy.ultraHydraQuest.ids)
+        }
         // A crit purchase or converted AP can inflate Shiv's score on spell
         // fighters. Require a confirmed attack payoff even for external routes.
         if MayhemChampionTraits[key].has(.meleeSpellCaster), !roles.contains(.marksman) {

@@ -339,6 +339,28 @@ public enum MayhemCoachEngine {
         return groups
     }
 
+    /// Ultra Hydra allows owning Ravenous, Titanic, and Profane Hydra (plus free
+    /// Tiamat components) simultaneously until all three fuse into Ultra Hydra.
+    public static func allowsMultiHydra(context: MayhemContext, catalog: MayhemCatalog) -> Bool {
+        guard context.heldSelectionConfirmed,
+              !context.ownedItemIDs.contains(MayhemItemID.ultraHydra) else { return false }
+        return MayhemAugmentSemantics.contains(MayhemAugmentID.ultraHydra, in: context.heldAugmentIDs, catalog: catalog)
+    }
+
+    private static func conflicts(_ itemID: Int, with otherID: Int, catalog: MayhemCatalog,
+                                  allowMultiHydra: Bool) -> Bool {
+        var groups = exclusiveGroups(for: itemID, catalog: catalog)
+        guard !groups.isEmpty else { return false }
+        var other = exclusiveGroups(for: otherID, catalog: catalog)
+        if allowMultiHydra,
+           MayhemItemTaxonomy.ultraHydraCleave.contains(itemID),
+           MayhemItemTaxonomy.ultraHydraCleave.contains(otherID) {
+            groups.remove("Items/ItemGroups/CleaveItems")
+            other.remove("Items/ItemGroups/CleaveItems")
+        }
+        return !groups.isDisjoint(with: other)
+    }
+
     /// Uses the expansive current map catalog, independent of any statistical
     /// three-item route. Ordered guide routes provide coherent build baselines.
     public static func eligibleItems(context: MayhemContext, catalog: MayhemCatalog) -> [MayhemItem] {
@@ -348,6 +370,7 @@ public enum MayhemCoachEngine {
     private static func eligibleItems(context: MayhemContext, catalog: MayhemCatalog,
                                       candidates: some Sequence<MayhemItem>) -> [MayhemItem] {
         guard valid(context) else { return [] }
+        let multiHydra = allowsMultiHydra(context: context, catalog: catalog)
         let owned = Set(context.ownedItemIDs + context.ownedItemIDs.compactMap { catalog.items[$0]?.purchaseFormID })
         let ownedGroups = context.ownedItemIDs.reduce(into: Set<String>()) {
             $0.formUnion(exclusiveGroups(for: $1, catalog: catalog))
@@ -368,7 +391,7 @@ public enum MayhemCoachEngine {
             let groups = exclusiveGroups(for: item.id, catalog: catalog)
             if groups.isDisjoint(with: ownedGroups) { return true }
             let remaining = remainingInventory(afterBuilding: item, owned: context.ownedItemIDs, catalog: catalog)
-            return remaining.allSatisfy { groups.isDisjoint(with: exclusiveGroups(for: $0, catalog: catalog)) }
+            return remaining.allSatisfy { !conflicts(item.id, with: $0, catalog: catalog, allowMultiHydra: multiHydra) }
         }.sorted { $0.id < $1.id }
     }
 
@@ -394,20 +417,22 @@ public enum MayhemCoachEngine {
 
     static func compatibleRoute(itemIDs: [Int], context: MayhemContext, catalog: MayhemCatalog, allowed: Set<Int>) -> Bool {
         guard itemIDs.allSatisfy(allowed.contains), Set(itemIDs).count == itemIDs.count else { return false }
+        let multiHydra = allowsMultiHydra(context: context, catalog: catalog)
         var inventory = context.ownedItemIDs
         for id in itemIDs {
             guard let item = catalog.items[id],
-                  let next = inventoryAfterPurchase(item, inventory: inventory, catalog: catalog) else { return false }
+                  let next = inventoryAfterPurchase(item, inventory: inventory, catalog: catalog,
+                                                    allowMultiHydra: multiHydra) else { return false }
             inventory = next
         }
         return true
     }
 
     /// Check one step from an already valid prefix, after consuming recipe components.
-    public static func inventoryAfterPurchase(_ item: MayhemItem, inventory: [Int], catalog: MayhemCatalog) -> [Int]? {
+    public static func inventoryAfterPurchase(_ item: MayhemItem, inventory: [Int], catalog: MayhemCatalog,
+                                              allowMultiHydra: Bool = false) -> [Int]? {
         let remaining = remainingInventory(afterBuilding: item, owned: inventory, catalog: catalog)
-        let groups = exclusiveGroups(for: item.id, catalog: catalog)
-        if !groups.isEmpty, remaining.contains(where: { !groups.isDisjoint(with: exclusiveGroups(for: $0, catalog: catalog)) }) {
+        if remaining.contains(where: { conflicts(item.id, with: $0, catalog: catalog, allowMultiHydra: allowMultiHydra) }) {
             return nil
         }
         let next = remaining + [item.id]

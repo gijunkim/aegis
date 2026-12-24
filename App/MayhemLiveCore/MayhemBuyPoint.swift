@@ -21,9 +21,11 @@ public struct MayhemBuyPoint: Equatable, Sendable {
         }
         let core = items.first { !$0.isBoot }
         let boots = items.first { $0.isBoot }
+        let multiHydra = MayhemCoachEngine.allowsMultiHydra(context: c, catalog: catalog)
         func purchase(_ item: MayhemItem, _ inventory: [Int]) -> (Int, [Int])? {
             guard let cost = MayhemCoachEngine.completionCost(item: item, owned: inventory, catalog: catalog),
-                  let next = MayhemCoachEngine.inventoryAfterPurchase(item, inventory: inventory, catalog: catalog)
+                  let next = MayhemCoachEngine.inventoryAfterPurchase(item, inventory: inventory, catalog: catalog,
+                                                                      allowMultiHydra: multiHydra)
             else { return nil }
             return (cost, next)
         }
@@ -88,6 +90,7 @@ public struct MayhemBuyPoint: Equatable, Sendable {
             return (recipe.credit, recipe.credit + shoeCredit)
         }
         let start = progress(c.ownedItemIDs)
+        let multiHydra = MayhemCoachEngine.allowsMultiHydra(context: c, catalog: catalog)
         var best: [MayhemItem] = []
         var score = (0, 0, 0)
         var visited = Set<[Int]>()
@@ -95,14 +98,16 @@ public struct MayhemBuyPoint: Equatable, Sendable {
             for part in choices {
                 guard let price = MayhemCoachEngine.completionCost(item: part, owned: inventory, catalog: catalog),
                       price > 0, price <= gold - spent,
-                      let after = MayhemCoachEngine.inventoryAfterPurchase(part, inventory: inventory, catalog: catalog),
+                      let after = MayhemCoachEngine.inventoryAfterPurchase(part, inventory: inventory, catalog: catalog,
+                                                                           allowMultiHydra: multiHydra),
                       // Buy a parent directly instead of listing its children too.
                       after.dropLast().suffix(buys.count).elementsEqual(buys.map(\.id)),
                       visited.insert(after.sorted()).inserted else { continue }
                 let value = progress(after)
                 let cost = spent + price
                 guard value.total - start.total == cost,
-                      MayhemCoachEngine.inventoryAfterPurchase(core, inventory: after, catalog: catalog) != nil
+                      MayhemCoachEngine.inventoryAfterPurchase(core, inventory: after, catalog: catalog,
+                                                               allowMultiHydra: multiHydra) != nil
                 else { continue }
                 let steps = buys + [part]
                 let rank = (value.core - start.core, cost, -steps.count)

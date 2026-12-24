@@ -140,6 +140,9 @@ extension MayhemBuildPlanner {
             if destiny {
                 value += id == synergy.firstLegendary.first ? 42 : 16
             }
+            if synergy.multiHydra && MayhemItemTaxonomy.ultraHydraQuest.contains(id) {
+                value += 36
+            }
             if response.penNext, id == response.penTarget { value += 12 }
             if id == MayhemItemID.serpentsFang, !threat.alliedShieldCut, threat.shieldThreat >= 1 {
                 // A specialist counter is rarely worth breaking the opener.

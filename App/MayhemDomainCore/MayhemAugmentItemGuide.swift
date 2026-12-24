@@ -319,8 +319,10 @@ public struct MayhemAugmentItemGuide: Sendable {
             if ownedItem { score += 2.2 }
             if planned.contains(id) { score += 1.6 }
             // Even a linked upgrade or conversion can't bypass a locked unique group.
+            let allowMultiHydra = MayhemCoachEngine.allowsMultiHydra(context: projected, catalog: catalog)
             if !ownedItem, let item = catalog.items[id],
-               MayhemCoachEngine.inventoryAfterPurchase(item, inventory: locked, catalog: catalog) == nil {
+               MayhemCoachEngine.inventoryAfterPurchase(item, inventory: locked, catalog: catalog,
+                                                        allowMultiHydra: allowMultiHydra) == nil {
                 return (id, index, score, false)
             }
             if effect == .tankEngine && id == MayhemItemID.warmogsArmor {

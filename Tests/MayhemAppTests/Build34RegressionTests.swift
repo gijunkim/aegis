@@ -1,5 +1,6 @@
 import Foundation
 import MayhemLiveCore
+import RiftCore
 import Testing
 @testable import Aegis
 @testable import MayhemDomainCore
@@ -296,6 +297,170 @@ import Testing
         rengar.ownedItemIDs = [3084, 1001, 1033, 2022]
         rengar.momentum = .init(hotEnemyChampionKey: "rumble", hotEnemyRecentKills: 3)
         #expect(try update(store, rengar) == 3156)
+    }
+
+    @Test func ultraHydraQuestPlansAllThreeHydrasWithoutMidBuildPivots() throws {
+        let store = try makeStore()
+        var ultraAugment = MayhemAugment(
+            id: MayhemAugmentID.ultraHydra,
+            name: "Ultra Hydra",
+            effect: "Quest: Own Ravenous Hydra, Profane Hydra, and Titanic Hydra to combine them into Ultra Hydra.",
+            tags: [.attackDamage, .health],
+            evidence: .inferred
+        )
+        ultraAugment.linkedItemIDs = [MayhemItemID.ravenousHydra, MayhemItemID.profaneHydra, MayhemItemID.titanicHydra]
+        store.data.catalog.augments[MayhemAugmentID.ultraHydra] = ultraAugment
+        store.data.revision += 1
+
+        let allies = ["nautilus", "tristana", "missfortune", "blitzcrank"].map {
+            MayhemPlayer(championKey: $0, name: $0, level: 9)
+        }
+        let enemies = [
+            MayhemPlayer(championKey: "rammus", name: "Rammus", level: 9, items: [3075, 3111], kills: 1, summonerSpells: ["Flash", "Mark"]),
+            MayhemPlayer(championKey: "caitlyn", name: "Caitlyn", level: 9, items: [3031, 3006], kills: 2, summonerSpells: ["Flash", "Barrier"]),
+            MayhemPlayer(championKey: "kayle", name: "Kayle", level: 9, items: [3153, 3006], kills: 2, summonerSpells: ["Flash", "Heal"]),
+            MayhemPlayer(championKey: "vladimir", name: "Vladimir", level: 9, items: [4646, 3020], kills: 5, summonerSpells: ["Flash", "Mark"]),
+            MayhemPlayer(championKey: "shyvana", name: "Shyvana", level: 9, items: [6631, 3008], kills: 4, summonerSpells: ["Flash", "Mark"])
+        ]
+        var yi = MayhemContext(
+            championKey: "masteryi", championName: "Master Yi", gold: 1400, level: 3, gameTime: 29,
+            allies: allies, enemies: enemies, ownedItemIDs: [],
+            heldAugmentIDs: [MayhemAugmentID.ultraHydra], heldSelectionConfirmed: true
+        )
+
+        // Fresh pick: all three quest Hydras must appear in the planned route.
+        let first = try update(store, yi)
+        #expect(MayhemItemTaxonomy.ultraHydraQuest.contains(first))
+        let initialRoute = store.analysis?.itemRoutes.first?.itemIDs ?? []
+        #expect(MayhemItemTaxonomy.ultraHydraQuest.ids.isSubset(of: Set(initialRoute)), "route=\(initialRoute)")
+
+        // Stridebreaker is NOT part of Ultra Hydra and must remain blocked once a Hydra is owned.
+        let stridebreaker = try #require(store.data.catalog.items[MayhemItemID.stridebreaker])
+        #expect(MayhemCoachEngine.inventoryAfterPurchase(
+            stridebreaker, inventory: [MayhemItemID.ravenousHydra],
+            catalog: store.data.catalog, allowMultiHydra: true
+        ) == nil)
+
+        // After finishing Ravenous Hydra + receiving free Tiamat (even while Vladimir is hot),
+        // Aegis must stay on the next Hydra instead of pivoting to Collector or Wit's End.
+        yi.level = 8
+        yi.gameTime = 255
+        yi.gold = 900
+        yi.ownedItemIDs = [MayhemItemID.ravenousHydra, MayhemItemID.tiamat]
+        yi.momentum = .init(hotEnemyChampionKey: "vladimir", hotEnemyRecentKills: 3)
+        let second = try update(store, yi)
+        #expect([MayhemItemID.titanicHydra, MayhemItemID.profaneHydra].contains(second), "pivoted to \(second)")
+        #expect(store.buyPoint != nil)
+
+        // Buying Ruby Crystal + Pickaxe (Tiamat + Pickaxe = 2075g for Profane Hydra) must lock
+        // Profane Hydra rather than pivoting to Black Cleaver (1275g).
+        yi.gameTime = 309
+        yi.ownedItemIDs = [MayhemItemID.ravenousHydra, MayhemItemID.tiamat, MayhemItemID.rubyCrystal, 1037]
+        #expect(try update(store, yi) == MayhemItemID.profaneHydra)
+
+        // After finishing Profane Hydra + receiving the second free Tiamat with Ruby Crystal,
+        // Aegis must lock Titanic Hydra rather than pivoting to Mortal Reminder.
+        yi.gameTime = 370
+        yi.momentum = nil
+        yi.ownedItemIDs = [MayhemItemID.ravenousHydra, MayhemItemID.profaneHydra, MayhemItemID.rubyCrystal, MayhemItemID.tiamat]
+        #expect(try update(store, yi) == MayhemItemID.titanicHydra)
+
+        // Full 6-slot inventory holding Ravenous + Profane + Tiamat + Tunneler + Boots + Ruby Crystal:
+        // Titanic Hydra consumes Tiamat + Tunneler + Ruby Crystal and must beat Experimental Hexplate.
+        yi.gameTime = 438
+        yi.gold = 550
+        yi.ownedItemIDs = [
+            MayhemItemID.ravenousHydra, MayhemItemID.profaneHydra, MayhemItemID.tiamat,
+            MayhemItemID.tunneler, MayhemItemID.boots, MayhemItemID.rubyCrystal
+        ]
+        #expect(try update(store, yi) == MayhemItemID.titanicHydra)
+        #expect(store.buyPoint?.detail.contains("Titanic Hydra") == true)
+
+        // Once fused into Ultra Hydra (226668), CleaveItems re-locks and none of the three Hydras can be planned.
+        yi.gameTime = 583
+        yi.ownedItemIDs = [MayhemItemID.ultraHydra, MayhemItemID.boots]
+        let postFusion = try update(store, yi)
+        #expect(!MayhemItemTaxonomy.ultraHydraQuest.contains(postFusion))
+        let postRoute = store.analysis?.itemRoutes.first?.itemIDs ?? []
+        #expect(MayhemItemTaxonomy.ultraHydraQuest.ids.isDisjoint(with: Set(postRoute)))
+
+        // Non-assassin melee fighters (e.g., Darius) with Ultra Hydra must not have Profane Hydra excluded.
+        store.resetSelections()
+        let darius = MayhemContext(
+            championKey: "darius", championName: "Darius", gold: 1400, level: 8, gameTime: 250,
+            allies: allies, enemies: enemies,
+            ownedItemIDs: [MayhemItemID.ravenousHydra, MayhemItemID.tiamat],
+            heldAugmentIDs: [MayhemAugmentID.ultraHydra], heldSelectionConfirmed: true
+        )
+        let dariusNext = try update(store, darius)
+        #expect([MayhemItemID.titanicHydra, MayhemItemID.profaneHydra].contains(dariusNext))
+        let dariusRoute = store.analysis?.itemRoutes.first?.itemIDs ?? []
+        #expect(dariusRoute.contains(MayhemItemID.profaneHydra))
+        #expect(dariusRoute.contains(MayhemItemID.titanicHydra))
+    }
+
+    @Test func summonerStabilizerPreventsSnowballRecastAndDeathTimerFlicker() throws {
+        // 1. LiveSummonerSpells recognizes KIWI / Dash / Snowball recast variants as Mark.
+        let json = """
+        {
+          "summonerSpellOne": {"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName", "displayName": "Flash"},
+          "summonerSpellTwo": {"rawDisplayName": "GeneratedTip_SummonerSpell_SnowballFollowup_DisplayName", "displayName": "Snowball Dash"}
+        }
+        """
+        let spells = try JSONDecoder().decode(LiveSummonerSpells.self, from: Data(json.utf8))
+        #expect(spells.recognizedSpells == ["Flash", "Mark"])
+
+        // 2. Transient live dropouts and death timers never drop Mark; permanent overrides expire after grace.
+        var stabilizer = MayhemSummonerStabilizer(aliveGraceSeconds: 8)
+        func frame(time: Double, rammusSpells: [String], rammusDead: Bool = false) -> MayhemContext {
+            MayhemContext(
+                championKey: "masteryi", championName: "Master Yi", gold: 500, level: 8, gameTime: time,
+                allies: [],
+                enemies: [
+                    .init(championKey: "rammus", name: "Rammus", level: 8, summonerSpells: rammusSpells, isDead: rammusDead),
+                    .init(championKey: "vladimir", name: "Vladimir", level: 8, summonerSpells: ["Flash", "Mark"], isDead: false),
+                    .init(championKey: "shyvana", name: "Shyvana", level: 8, summonerSpells: ["Flash", "Mark"], isDead: false)
+                ],
+                summonerSpells: ["Flash", "Mark"]
+            )
+        }
+        var sample = frame(time: 10, rammusSpells: ["Flash", "Mark"])
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+
+        // Snowball in flight / Dash recast for 3.2s while alive: Mark stays latched.
+        sample = frame(time: 47.4, rammusSpells: ["Flash"])
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+        sample = frame(time: 50.6, rammusSpells: ["Flash"])
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+
+        // Rammus dies mid-Dash for 35 seconds: Mark stays latched throughout the death timer.
+        sample = frame(time: 496.0, rammusSpells: ["Flash"], rammusDead: true)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+        sample = frame(time: 528.0, rammusSpells: ["Flash"], rammusDead: true)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+
+        // Rammus respawns with Mark restored.
+        sample = frame(time: 529.2, rammusSpells: ["Flash", "Mark"], rammusDead: false)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+
+        // Permanent augment replacement while alive (e.g. Blade Waltz): drops after 8s alive.
+        sample = frame(time: 600.0, rammusSpells: ["Flash"], rammusDead: false)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Mark"])
+        sample = frame(time: 608.5, rammusSpells: ["Flash"], rammusDead: false)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash"])
+
+        // Genuine two-spell swap (e.g. Summoner's Roulette): updates immediately.
+        sample = frame(time: 620.0, rammusSpells: ["Flash", "Ignite"], rammusDead: false)
+        stabilizer.stabilize(&sample)
+        #expect(sample.enemies[0].summonerSpells == ["Flash", "Ignite"])
     }
 }
 

@@ -138,3 +138,73 @@ public enum MayhemLiveProjection {
         return (result, unanswered)
     }
 }
+
+/// Stabilize per-player summoner spells across transient Live Client Data API
+/// dropouts (e.g. Mark turning into an unrecognized follow-up/blank spell while
+/// in flight, during Dash, or while dead after dying mid-Dash). Genuine
+/// two-spell swaps update immediately; permanent single-slot augment overrides
+/// update once the player has been alive without the spell for `aliveGraceSeconds`.
+public struct MayhemSummonerStabilizer: Sendable {
+    private struct Entry: Sendable {
+        var spells: [String]
+        var missingSince: Double?
+    }
+
+    private let aliveGraceSeconds: Double
+    private var entries: [String: Entry] = [:]
+
+    public init(aliveGraceSeconds: Double = 8) {
+        self.aliveGraceSeconds = aliveGraceSeconds
+    }
+
+    public mutating func reset() { entries.removeAll() }
+
+    public mutating func stabilize(_ context: inout MayhemContext) {
+        let now = context.gameTime
+        let ownKey = "self:\(context.championKey)"
+        let ownResolved = merge(key: ownKey, observed: context.summonerSpells ?? [], isDead: false, gameTime: now)
+        context.summonerSpells = ownResolved.count == 2 ? ownResolved : nil
+        for index in context.allies.indices {
+            let player = context.allies[index]
+            context.allies[index].summonerSpells = merge(
+                key: "ally:\(player.championKey)", observed: player.summonerSpells,
+                isDead: player.isDead == true, gameTime: now)
+        }
+        for index in context.enemies.indices {
+            let player = context.enemies[index]
+            context.enemies[index].summonerSpells = merge(
+                key: "enemy:\(player.championKey)", observed: player.summonerSpells,
+                isDead: player.isDead == true, gameTime: now)
+        }
+    }
+
+    private mutating func merge(key: String, observed: [String], isDead: Bool, gameTime: Double) -> [String] {
+        if observed.count >= 2 {
+            entries[key] = Entry(spells: observed, missingSince: nil)
+            return observed
+        }
+        guard var entry = entries[key] else {
+            if !observed.isEmpty { entries[key] = Entry(spells: observed, missingSince: nil) }
+            return observed
+        }
+        let isSubset = observed.count < entry.spells.count && observed.allSatisfy(entry.spells.contains)
+        guard isSubset else {
+            entries[key] = observed.isEmpty ? nil : Entry(spells: observed, missingSince: nil)
+            return observed
+        }
+        if isDead {
+            // Dying mid-Dash leaves the slot unrecognized until respawn.
+            entry.missingSince = nil
+            entries[key] = entry
+            return entry.spells
+        }
+        let start = entry.missingSince ?? gameTime
+        if gameTime >= start, gameTime - start < aliveGraceSeconds {
+            entry.missingSince = start
+            entries[key] = entry
+            return entry.spells
+        }
+        entries[key] = observed.isEmpty ? nil : Entry(spells: observed, missingSince: nil)
+        return observed
+    }
+}

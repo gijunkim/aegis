@@ -58,6 +58,7 @@ public enum MayhemItemID {
     public static let ravenousHydra = 3074
     public static let thornmail = 3075
     public static let brambleVest = 3076
+    public static let tiamat = 3077
     public static let trinityForce = 3078
     public static let wardensMail = 3082
     public static let warmogsArmor = 3083
@@ -150,6 +151,7 @@ public enum MayhemItemID {
     public static let abyssalMask = 8020
     public static let swordOfBlossomingDawn = 124011
     public static let mayhemHubris = 126697
+    public static let ultraHydra = 226668
 }
 
 /// Shared shop classification. A purchase form and an equipped evolution are
@@ -285,6 +287,8 @@ public enum MayhemItemTaxonomy {
     public static let meleeCore = Role([
         ID.ravenousHydra, ID.titanicHydra, ID.stridebreaker, ID.profaneHydra, ID.steraksGage
     ])
+    public static let ultraHydraQuest = Role([ID.ravenousHydra, ID.titanicHydra, ID.profaneHydra])
+    public static let ultraHydraCleave = Role(ultraHydraQuest.ids.union([ID.tiamat]))
 
     // Defensive and support synergies
     public static let armoredImpactCore = Role(armorCore.ids.union([ID.jakSho]))

@@ -14,6 +14,7 @@ extension MayhemLiveStore {
         var lastCatalogAttempt = Date.distantPast
         var catalogCheck: Task<Void, Never>?
         fileprivate var idleSelectionsCleared = true
+        fileprivate var summonerStabilizer = MayhemSummonerStabilizer()
     }
 
     func registerGamePoll(_ sample: MayhemContext, now: Date = Date(), pid: pid_t? = nil) -> Bool {
@@ -46,8 +47,10 @@ extension MayhemLiveStore {
             cancelLiveTip()
             endMatchLog(allowNetwork: false)
             context = nil
+            matchState.summonerStabilizer.reset()
             resetSelections()
         }
+        matchState.summonerStabilizer.stabilize(&sample)
         sample.buildIntent = draftState.matchIntent
         matchState.idleSelectionsCleared = false
         matchState.lastGamePID = pid
@@ -69,6 +72,7 @@ extension MayhemLiveStore {
             endMatchLog()
             matchState.lastGamePID = nil
             matchState.lastChampion = ""
+            matchState.summonerStabilizer.reset()
         }
         clearTactics()
         capture.clearFrame()

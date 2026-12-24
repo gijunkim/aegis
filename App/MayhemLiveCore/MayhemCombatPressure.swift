@@ -515,14 +515,17 @@ extension MayhemBuildPlanner {
         } else if profile.favorsAP && profile.usesMagicPenetration { id = MayhemItemID.oblivionOrb }
         else if profile.favorsAD && (profile.attacks || profile.physicalDamage) { id = MayhemItemID.executionersCalling }
         else { return nil }
+        let multiHydra = MayhemCoachEngine.allowsMultiHydra(context: c, catalog: catalog)
         guard let item = catalog.items[id], item.purchasable, item.isMayhemShopVerified,
               item.maps.contains(12), item.minimumLevel <= c.level, item.requiredChampion == nil,
               item.requiredAttackForm == nil, !item.isFinished,
               item.effect.localizedCaseInsensitiveContains("Wounds"),
               let cost = MayhemCoachEngine.completionCost(item: item, owned: c.ownedItemIDs, catalog: catalog),
               cost > 0, cost <= gold,
-              let after = MayhemCoachEngine.inventoryAfterPurchase(item, inventory: c.ownedItemIDs, catalog: catalog),
-              let completed = MayhemCoachEngine.inventoryAfterPurchase(core, inventory: after, catalog: catalog),
+              let after = MayhemCoachEngine.inventoryAfterPurchase(item, inventory: c.ownedItemIDs, catalog: catalog,
+                                                                   allowMultiHydra: multiHydra),
+              let completed = MayhemCoachEngine.inventoryAfterPurchase(core, inventory: after, catalog: catalog,
+                                                                       allowMultiHydra: multiHydra),
               !completed.contains(id) || completed.filter({ catalog.items[$0]?.occupiesInventorySlot != false }).count < 6
         else { return nil }
         return (item, cost)

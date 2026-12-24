@@ -84,6 +84,7 @@ public enum MayhemAugmentID {
     public static let dontChangeTheChannel = 2131
     public static let warlockJuicebox = 2132
     public static let surgeField = 2134
+    public static let ultraHydra = 2141
     public static let bolstered = 2144
     public static let getJinxed = 3004
     public static let bigShot = 3018
@@ -235,6 +236,7 @@ public enum MayhemAugmentEffect: String, CaseIterable, Sendable {
     case ultimateAwakening = "Ultimate Awakening"
     case ultimateRevolution = "Ultimate Revolution"
     case ultimateUnstoppable = "Ultimate Unstoppable"
+    case ultraHydra = "Ultra Hydra"
     case upgradeSwordOfBlossomingDawn = "Upgrade Sword of Blossoming Dawn"
     case veilOfWarding = "Veil of Warding"
     case vulnerability = "Vulnerability"
@@ -302,9 +304,9 @@ public enum MayhemAugmentSemantics {
         ID.ultimateAwakening: .ultimateAwakening, ID.tankEngine: .tankEngine, ID.shrinkEngine: .shrinkEngine,
         ID.infiniteRecursion: .infiniteRecursion, ID.phenomenalEvil: .phenomenalEvil, ID.hextechSoul: .hextechSoul,
         ID.zealot: .zealot, ID.doubleTap: .doubleTap, ID.puristCaster: .puristCaster, ID.killSecured: .killSecured,
-        ID.archmage: .archmage, ID.forgedByTheMaster: .forgedByTheMaster,
-        ID.dontChangeTheChannel: .dontChangeTheChannel, ID.warlockJuicebox: .warlockJuicebox,
-        ID.surgeField: .surgeField, ID.bolstered: .bolstered, ID.getJinxed: .getJinxed, ID.bigShot: .bigShot,
+        ID.archmage: .archmage, ID.forgedByTheMaster: .forgedByTheMaster, ID.dontChangeTheChannel: .dontChangeTheChannel,
+        ID.warlockJuicebox: .warlockJuicebox, ID.surgeField: .surgeField, ID.ultraHydra: .ultraHydra,
+        ID.bolstered: .bolstered, ID.getJinxed: .getJinxed, ID.bigShot: .bigShot,
         ID.soundBarrier: .soundBarrier, ID.bouncingBees: .bouncingBees, ID.armoredImpact: .armoredImpact,
         ID.blueBarrier: .blueBarrier, ID.tickleMonster: .tickleMonster, ID.oneHitWonder: .oneHitWonder,
         ID.theBoomAndTheBass: .theBoomAndTheBass, ID.weaponOfDestiny: .weaponOfDestiny, ID.bees: .bees,
